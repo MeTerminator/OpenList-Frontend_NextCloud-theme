@@ -8,7 +8,15 @@ import {
   ModalHeader,
   ModalOverlay,
 } from "@hope-ui/solid"
-import { TbClipboard, TbClipboardCheck, TbScissors, TbX } from "solid-icons/tb"
+import {
+  TbChevronRight,
+  TbClipboard,
+  TbClipboardCheck,
+  TbFile,
+  TbFolder,
+  TbScissors,
+  TbX,
+} from "solid-icons/tb"
 import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
 import { usePath, useRouter, useT } from "~/hooks"
 import { useFileActionTarget } from "~/hooks/useFileActionTarget"
@@ -191,6 +199,26 @@ export function FileClipboard() {
                     })}{" "}
                     <strong>{destination()}</strong>
                   </p>
+                  <details class="paste-file-list">
+                    <summary>
+                      <TbChevronRight aria-hidden="true" />
+                      {t("home.workspace.paste_file_list")}
+                    </summary>
+                    <ul>
+                      <For each={entry().items}>
+                        {(item) => (
+                          <li>
+                            {item.directory ? (
+                              <TbFolder aria-hidden="true" />
+                            ) : (
+                              <TbFile aria-hidden="true" />
+                            )}
+                            <span>{item.name}</span>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </details>
                   <For
                     each={[
                       ["overwrite", "overwrite_existing"],

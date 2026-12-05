@@ -2,6 +2,7 @@
   "workspace": {
     "back_top": "Back to top",
     "file_tree": "File tree",
+    "paste_file_list": "Files and folders",
     "paste_destination": "Paste {{count}} item(s) into",
     "retry": "Retry",
     "files": "Files",
