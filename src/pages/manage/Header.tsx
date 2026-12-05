@@ -8,7 +8,6 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerOverlay,
-  Flex,
   HStack,
   IconButton,
 } from "@hope-ui/solid"
@@ -40,7 +39,7 @@ const Header = () => {
   return (
     <Box
       as="header"
-      class="cloud-header"
+      class="cloud-header manage-header"
       position="sticky"
       top="0"
       left="0"
@@ -48,30 +47,28 @@ const Header = () => {
       zIndex="$sticky"
       flexShrink={0}
     >
-      <Flex alignItems="center" justifyContent="space-between" h="$full">
-        <HStack class="manage-header-identity" spacing="$2">
-          <IconButton
-            aria-label="menu"
-            icon={<TiThMenu />}
-            display={{ "@sm": "none" }}
-            onClick={onOpen}
-            size="sm"
-          />
-          <WorkspaceBrand href="/" />
-          <LinkWithBase class="cloud-section" href="/@manage">
-            {t("home.footer.manage")}
-          </LinkWithBase>
-        </HStack>
-        <HStack spacing="$1">
-          <IconButton
-            aria-label="logout"
-            icon={<IoExit />}
-            loading={logOutReqLoading()}
-            onClick={logOut}
-            size="sm"
-          />
-        </HStack>
-      </Flex>
+      <HStack class="manage-header-identity" spacing="$2">
+        <IconButton
+          aria-label="menu"
+          icon={<TiThMenu />}
+          display={{ "@sm": "none" }}
+          onClick={onOpen}
+          size="sm"
+        />
+        <WorkspaceBrand href="/" />
+        <LinkWithBase class="cloud-section" href="/@manage">
+          {t("home.footer.manage")}
+        </LinkWithBase>
+      </HStack>
+      <HStack class="manage-header-actions" spacing="$1">
+        <IconButton
+          aria-label="logout"
+          icon={<IoExit />}
+          loading={logOutReqLoading()}
+          onClick={logOut}
+          size="sm"
+        />
+      </HStack>
       <Drawer opened={isOpen()} placement="left" onClose={onClose}>
         <DrawerOverlay />
         <DrawerContent>

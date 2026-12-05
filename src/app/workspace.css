@@ -265,19 +265,38 @@ header.cloud-header {
 
 .manage-shell {
   background: var(--desk);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
-.manage-shell .cloud-header > div:first-child {
-  width: 100%;
+header.cloud-header.manage-header {
+  height: auto;
+  min-height: 60px;
+  padding-block: 8px;
 }
 .manage-header-identity {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  width: max-content;
   min-width: 0;
-  margin-inline-end: 12px;
 }
 .manage-header-identity .cloud-brand {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
   flex: 0 1 auto;
+  width: max-content;
   margin-right: 0;
 }
+.manage-header-identity .cloud-brand span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.manage-header-actions {
+  margin-inline-start: auto;
+}
+.manage-header-actions,
+.manage-header-identity > button,
 .manage-header-identity .cloud-section {
   flex: none;
   white-space: nowrap;
@@ -285,7 +304,8 @@ header.cloud-header {
 .manage-shell .manage-frame {
   padding: 12px;
   gap: 12px;
-  height: calc(100dvh - 60px);
+  flex: 1;
+  min-height: 0;
 }
 .manage-shell .manage-rail {
   background: transparent;
@@ -1129,4 +1149,21 @@ body
 .paste-file-list li span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  header.cloud-header.manage-header {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .manage-header-identity .cloud-brand {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .manage-header-identity .cloud-brand img {
+    max-width: 32px;
+  }
+  .manage-header-identity .cloud-section {
+    padding-inline-start: 8px;
+  }
 }

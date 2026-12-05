@@ -17,7 +17,7 @@ OpenList’s file workspace brings directory browsing, file previews, and common
 - **Copy or move across tabs.** Select items, choose **Copy** or **Cut**, open the destination folder, and choose **Paste here**. The confirmation dialog shows the destination. Expand **Files and folders** to review the names of the items you’re about to copy or move. The list starts collapsed, uses separate icons for files and folders, and scrolls when it contains many items. Select the heading again to collapse it. You can also choose whether to overwrite or skip existing files. Copy operations can also add only new files and folders. When the selection contains only files, you can include transfer seed sidecars. The usual Ctrl/Cmd+C, X, and V shortcuts also work in the file workspace.
 - **Work with previews and shares.** The three-dot button in a file preview opens the same action menu as the file list, with actions based on file type and permissions. Public share pages use the full content area and hide the file tree.
 - **Browse inside archives.** Open a supported archive to browse folders and preview files inside it. The main header and its three-dot menu always refer to the archive file itself. Right-click a file inside the archive to download it or copy its download link. Extract an entry before renaming it.
-- **Open administration.** Choose **Manage** in the file sidebar.
+- **Open administration.** Choose **Manage** in the file sidebar. The administration header sizes the brand area to fit the logo and site name. The name stays on one line when space permits and wraps in full on narrow screens.
 
 ## BUILD
 
