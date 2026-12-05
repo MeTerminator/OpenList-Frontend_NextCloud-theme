@@ -1,3 +1,4 @@
+import { TbArrowDown, TbArrowUp, TbFolder } from "solid-icons/tb"
 import { HStack, VStack, Text } from "@hope-ui/solid"
 import { batch, createEffect, createSignal, For, Show, onMount } from "solid-js"
 import { useT, useRouter } from "~/hooks"
@@ -15,7 +16,6 @@ import {
 import { OrderBy } from "~/store"
 import { Col, cols, ListItem } from "./ListItem"
 import { ItemCheckbox, useSelectWithMouse } from "./helper"
-import { bus } from "~/utils"
 
 export interface SortState {
   orderBy: string
@@ -71,25 +71,26 @@ export const ListTitle = (props: {
     }
   })
 
-  const itemProps = (col: Col) => {
-    return {
-      fontWeight: "bold",
-      fontSize: "$sm",
-      color: "$neutral11",
-      textAlign: col.textAlign as any,
-      cursor: "pointer",
-      onClick: () => {
-        if (col.name === orderBy()) {
-          setReverse(!reverse())
-        } else {
-          batch(() => {
-            setOrderBy(col.name as OrderBy)
-            setReverse(false)
-          })
-        }
-      },
+  const changeOrder = (col: Col) => {
+    if (col.name === orderBy()) {
+      setReverse(!reverse())
+    } else {
+      batch(() => {
+        setOrderBy(col.name)
+        setReverse(false)
+      })
     }
   }
+  const sortLabel = (col: Col) => (
+    <button class="drive-sort" type="button" onClick={() => changeOrder(col)}>
+      {col.name === "name" && selectedMsg()
+        ? selectedMsg()
+        : t(`home.obj.${col.name}`)}
+      <Show when={orderBy() === col.name}>
+        {reverse() ? <TbArrowDown /> : <TbArrowUp />}
+      </Show>
+    </button>
+  )
   return (
     <HStack class="title" w="$full" p="$2">
       <HStack w={cols[0].w} spacing="$1">
@@ -102,27 +103,24 @@ export const ListTitle = (props: {
             }}
           />
         </Show>
-        {selectedMsg() ? (
-          <Text {...itemProps(cols[0])}>{selectedMsg()}</Text>
-        ) : (
-          <Text {...itemProps(cols[0])}>{t(`home.obj.${cols[0].name}`)}</Text>
-        )}
+        {sortLabel(cols[0])}
       </HStack>
-      <Text w={cols[1].w} {...itemProps(cols[1])}>
-        {t(`home.obj.${cols[1].name}`)}
+      <Text w={cols[1].w} textAlign="right">
+        {sortLabel(cols[1])}
       </Text>
       <Text
         w={cols[2].w}
-        {...itemProps(cols[2])}
+        textAlign="right"
         display={{ "@initial": "none", "@md": "inline" }}
       >
-        {t(`home.obj.${cols[2].name}`)}
+        {sortLabel(cols[2])}
       </Text>
     </HStack>
   )
 }
 
 const ListLayout = () => {
+  const t = useT()
   const { pathname } = useRouter()
 
   const [initialOrder, setInitialOrder] = createSignal<OrderBy>()
@@ -140,21 +138,8 @@ const ListLayout = () => {
     }
   })
 
-  const onDragOver = (e: DragEvent) => {
-    const items = Array.from(e.dataTransfer?.items ?? [])
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i]
-      if (item.kind === "file") {
-        bus.emit("tool", "upload")
-        e.preventDefault()
-        break
-      }
-    }
-  }
-
   return (
     <VStack
-      onDragOver={onDragOver}
       oncapture:contextmenu={captureContentMenu}
       class="list viselect-container"
       w="$full"
@@ -170,6 +155,12 @@ const ListLayout = () => {
           return <ListItem obj={obj} index={i()} />
         }}
       </For>
+      <Show when={objStore.total === 0 && objStore.objs.length === 0}>
+        <div class="drive-empty">
+          <TbFolder />
+          <p>{t("home.workspace.empty")}</p>
+        </div>
+      </Show>
       <Show when={local["show_count_msg"] === "visible"}>
         <Text size="sm" color="$neutral11">
           {countMsg()}

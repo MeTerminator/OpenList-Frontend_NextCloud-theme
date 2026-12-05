@@ -2,7 +2,6 @@ import { Text, useColorModeValue, VStack, Button } from "@hope-ui/solid"
 import {
   createEffect,
   createMemo,
-  createSignal,
   lazy,
   Match,
   on,
@@ -28,9 +27,6 @@ const File = lazy(() => import("./file/File"))
 const Password = lazy(() => import("./Password"))
 // const ListSkeleton = lazy(() => import("./Folder/ListSkeleton"));
 // const GridSkeleton = lazy(() => import("./Folder/GridSkeleton"));
-
-const [objBoxRef, setObjBoxRef] = createSignal<HTMLDivElement>()
-export { objBoxRef }
 
 export const Obj = () => {
   const t = useT()
@@ -78,7 +74,6 @@ export const Obj = () => {
   )
   return (
     <VStack
-      ref={(el: HTMLDivElement) => setObjBoxRef(el)}
       class="obj-box"
       w="$full"
       rounded="$xl"

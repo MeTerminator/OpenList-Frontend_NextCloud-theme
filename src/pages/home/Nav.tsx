@@ -25,32 +25,13 @@ export const Nav = () => {
   const { setPathAs } = usePath()
 
   const stickyProps = createMemo<BreadcrumbProps>(() => {
-    const mask: BreadcrumbProps = {
-      _after: {
-        content: "",
-        backgroundColor: "$background",
-        position: "absolute",
-        height: "100%",
-        width: "99vw",
-        zIndex: -1,
-        transform: "translateX(-50%)",
-        left: "50%",
-        top: 0,
-      },
-    }
-
     switch (local["position_of_header_navbar"]) {
       case "only_navbar_sticky":
-        return { ...mask, position: "sticky", zIndex: "$sticky", top: 0 }
+        return { position: "sticky", zIndex: "$sticky", top: 0 }
       case "sticky":
-        return { ...mask, position: "sticky", zIndex: "$sticky", top: 60 }
+        return { position: "sticky", zIndex: "$sticky", top: 60 }
       default:
-        return {
-          _after: undefined,
-          position: undefined,
-          zIndex: undefined,
-          top: undefined,
-        }
+        return {}
     }
   })
 

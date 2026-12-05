@@ -11,7 +11,7 @@ import { bus, fsArchiveDecompress, handleRespWithNotifySuccess } from "~/utils"
 import { batch, createSignal, onCleanup } from "solid-js"
 import { ModalFolderChoose } from "~/components"
 import { selectedObjs } from "~/store"
-import { CreateFolderButton } from "./CopyMove"
+import { CreateFolderButton } from "./CreateFolderButton"
 
 export const Decompress = () => {
   const t = useT()

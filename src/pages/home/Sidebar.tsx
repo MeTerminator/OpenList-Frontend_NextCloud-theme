@@ -1,110 +1,201 @@
-import { Box } from "@hope-ui/solid"
-import { Motion } from "solid-motionone"
-import { useLocation } from "@solidjs/router"
+import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
 import {
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  on,
-  onCleanup,
-  onMount,
-} from "solid-js"
-import { FolderTree, FolderTreeHandler } from "~/components"
-import { useRouter } from "~/hooks"
-import { local, objStore } from "~/store"
-import { objBoxRef } from "./Obj"
+  TbChevronRight,
+  TbFolder,
+  TbFolders,
+  TbSettings,
+  TbShare,
+  TbRefresh,
+} from "solid-icons/tb"
+import { useRouter, useT, useUtil } from "~/hooks"
+import { me, password } from "~/store"
+import { Obj, UserMethods } from "~/types"
+import { bus, fsList, pathJoin } from "~/utils"
+import { FileGlyph } from "./folder/FileGlyph"
 
-function SidebarPanel() {
-  const { to } = useRouter()
-  const location = useLocation()
-
-  const [folderTreeHandler, setFolderTreeHandler] =
-    createSignal<FolderTreeHandler>()
-  const [sideBarRef, setSideBarRef] = createSignal<HTMLDivElement>()
-  const [offsetX, setOffsetX] = createSignal<number | string>(-999)
-
-  const showFullSidebar = () => setOffsetX(0)
-  const resetSidebar = () => {
-    const $objBox = objBoxRef()
-    const $sideBar = sideBarRef()
-    if (!$objBox || !$sideBar) return
-    const gap = $objBox.offsetLeft > 50 ? 16 : 0
-    if ($sideBar.clientWidth < $objBox.offsetLeft - gap) {
-      setOffsetX(0)
-    } else {
-      setOffsetX(`calc(-100% + ${$objBox.offsetLeft}px - ${gap}px)`)
+function TreeNode(props: {
+  path: string
+  obj?: Obj
+  label: string
+  openTab: (path: string) => void
+}) {
+  const t = useT()
+  const { pathname } = useRouter()
+  const { isHidePath } = useUtil()
+  const directory = () => !props.obj || props.obj.is_dir
+  const [expanded, setExpanded] = createSignal(!props.obj)
+  const [items, setItems] = createSignal<Obj[]>([])
+  const [total, setTotal] = createSignal(0)
+  const [loading, setLoading] = createSignal(false)
+  const [error, setError] = createSignal("")
+  let page = 0
+  let generation = 0
+  const load = async (reset = false) => {
+    if (!reset && loading()) return
+    const id = ++generation
+    const next = reset ? 1 : page + 1
+    setLoading(true)
+    setError("")
+    const resp = await fsList(props.path, password(), next, 50)
+    if (id !== generation) return
+    setLoading(false)
+    if (resp.code !== 200) {
+      setError(resp.message || t("home.workspace.retry"))
+      return
+    }
+    const children = resp.data.content || []
+    page = next
+    setItems((prev) => (next === 1 ? children : [...prev, ...children]))
+    setTotal(children.length ? resp.data.total : 0)
+  }
+  createEffect(
+    on(expanded, (open) => {
+      if (open && !page) void load(true)
+    }),
+  )
+  const refresh = (paths: string[]) => {
+    if (!paths.includes(props.path)) return
+    page = 0
+    if (expanded()) void load(true)
+    else {
+      generation++
+      setLoading(false)
     }
   }
-
-  let rafId: number
-
-  onMount(() => {
-    const handler = folderTreeHandler()
-    handler?.setPath(location.pathname)
-    rafId = requestAnimationFrame(resetSidebar)
-    window.addEventListener("resize", resetSidebar)
-    onCleanup(() => window.removeEventListener("resize", resetSidebar))
+  bus.on("tree-refresh", refresh)
+  onCleanup(() => {
+    generation++
+    bus.off("tree-refresh", refresh)
   })
-
-  createEffect(
-    on(
-      () => objStore.state,
-      () => {
-        cancelAnimationFrame(rafId)
-        rafId = requestAnimationFrame(resetSidebar)
-      },
-    ),
-  )
-
-  createEffect(
-    on(
-      () => location.pathname,
-      () => {
-        const handler = folderTreeHandler()
-        handler?.setPath(location.pathname)
-      },
-    ),
-  )
-
   return (
-    <Box
-      as={Motion.div}
-      initial={{ x: -999 }}
-      animate={{ x: offsetX() }}
-      zIndex="$overlay"
-      pos="fixed"
-      left={3} // width of outline shadow
-      top={3}
-      h="calc(100vh - 6px)"
-      minW={180}
-      p="$2"
-      overflow="auto"
-      shadow="$lg"
-      rounded="$lg"
-      bgColor="white"
-      _dark={{ bgColor: "$neutral3" }}
-      onMouseEnter={showFullSidebar}
-      onMouseLeave={resetSidebar}
-      ref={(el: HTMLDivElement) => setSideBarRef(el)}
-    >
-      <FolderTree
-        autoOpen
-        showEmptyIcon
-        showHiddenFolder={false}
-        onChange={(path) => to(path)}
-        handle={(handler) => setFolderTreeHandler(handler)}
-      />
-    </Box>
+    <li>
+      <div class="tree-row" classList={{ current: pathname() === props.path }}>
+        <Show when={directory()} fallback={<span class="tree-indent" />}>
+          <button
+            class="tree-toggle"
+            aria-label={props.label}
+            aria-expanded={expanded()}
+            onClick={() => setExpanded(!expanded())}
+          >
+            <TbChevronRight />
+          </button>
+        </Show>
+        <button
+          class="tree-name"
+          title={t("home.workspace.open_tab") + " · " + props.path}
+          onClick={() => props.openTab(props.path)}
+        >
+          <Show when={props.obj} fallback={<TbFolder />}>
+            {(obj) => <FileGlyph obj={obj()} size={21} />}
+          </Show>
+          <span>{props.label}</span>
+        </button>
+      </div>
+      <Show when={expanded()}>
+        <ul aria-busy={loading()}>
+          <For
+            each={items().filter(
+              (o) => !isHidePath(pathJoin(props.path, o.name)),
+            )}
+          >
+            {(o) => (
+              <TreeNode
+                obj={o}
+                path={pathJoin(props.path, o.name)}
+                label={o.name}
+                openTab={props.openTab}
+              />
+            )}
+          </For>
+          <Show when={error()}>
+            <li>
+              <button title={error()} onClick={() => load(page === 0)}>
+                {t("home.workspace.retry")}
+              </button>
+            </li>
+          </Show>
+          <Show when={!error() && !loading() && items().length < total()}>
+            <li>
+              <button onClick={() => load()}>{t("home.load_more")}</button>
+            </li>
+          </Show>
+          <Show when={loading()}>
+            <li aria-live="polite">…</li>
+          </Show>
+          <Show when={!loading() && !error() && !items().length}>
+            <li class="tree-empty">{t("home.workspace.empty")}</li>
+          </Show>
+        </ul>
+      </Show>
+    </li>
   )
 }
 
-export function Sidebar() {
-  const visible = createMemo(() => local["show_sidebar"] !== "none")
-
+export function Sidebar(props: { root: string }) {
+  const t = useT()
+  const { isShare, to } = useRouter()
+  const [mobileOpen, setMobileOpen] = createSignal(false)
+  const [version, setVersion] = createSignal(1)
+  const openTab = (path: string) => {
+    bus.emit("open-file-tab", path)
+    setMobileOpen(false)
+  }
+  const rootLabel = () =>
+    t(isShare() ? "manage.sidemenu.shares" : "home.workspace.all_files")
   return (
-    <Show when={visible()}>
-      <SidebarPanel />
-    </Show>
+    <aside class="file-sidebar" aria-label={t("home.workspace.navigation")}>
+      <button
+        class="sidebar-mobile"
+        aria-expanded={mobileOpen()}
+        aria-controls="file-sidebar-content"
+        onClick={() => setMobileOpen(!mobileOpen())}
+      >
+        <TbFolders />
+        {t("home.workspace.file_tree")}
+      </button>
+      <div id="file-sidebar-content" classList={{ open: mobileOpen() }}>
+        <nav>
+          <button onClick={() => openTab(props.root)}>
+            <TbFolder />
+            {rootLabel()}
+          </button>
+          <Show when={!isShare() && !UserMethods.is_guest(me())}>
+            <button onClick={() => to("/@manage/shares")}>
+              <TbShare />
+              {t("manage.sidemenu.shares")}
+            </button>
+          </Show>
+          <button
+            onClick={() => {
+              setMobileOpen(false)
+              bus.emit("tool", "local_settings")
+            }}
+          >
+            <TbSettings />
+            {t("home.toolbar.local_settings")}
+          </button>
+        </nav>
+        <div class="tree-heading">
+          <strong>{t("home.workspace.file_tree")}</strong>
+          <button
+            aria-label={t("home.toolbar.refresh")}
+            onClick={() => setVersion((v) => v + 1)}
+          >
+            <TbRefresh />
+          </button>
+        </div>
+        <Show when={version()} keyed>
+          {(_version) => (
+            <ul class="file-tree">
+              <TreeNode
+                path={props.root}
+                label={rootLabel()}
+                openTab={openTab}
+              />
+            </ul>
+          )}
+        </Show>
+      </div>
+    </aside>
   )
 }

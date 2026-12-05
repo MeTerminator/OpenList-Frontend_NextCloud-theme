@@ -44,7 +44,8 @@ export const Center = () => {
             transition={{ duration: 0.2 }}
           >
             <HStack
-              p="$2"
+              class="drive-selection-bar"
+              p="$1_5"
               bgColor={useColorModeValue("white", "#000000d0")()}
               spacing="$1"
               shadow="0px 10px 30px -5px rgba(0, 0, 0, 0.3)"

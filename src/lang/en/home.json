@@ -1,4 +1,25 @@
 ﻿{
+  "workspace": {
+    "file_tree": "File tree",
+    "paste_destination": "Paste {{count}} item(s) into",
+    "retry": "Retry",
+    "files": "Files",
+    "new_tab": "New tab",
+    "close_tab": "Close tab",
+    "back_folder": "Back to folder",
+    "open_tab": "Open in new tab",
+    "clipboard": "File clipboard",
+    "cut": "Cut",
+    "paste": "Paste here",
+    "cut_items": "Cut · {{count}} selected",
+    "copied_items": "Copied · {{count}} selected",
+    "paste_options": "Paste options",
+    "default_policy": "Storage default",
+    "clear_clipboard": "Clear clipboard",
+    "all_files": "All files",
+    "navigation": "Navigation",
+    "empty": "This folder is empty"
+  },
   "obj": {
     "name": "Name",
     "size": "Size",

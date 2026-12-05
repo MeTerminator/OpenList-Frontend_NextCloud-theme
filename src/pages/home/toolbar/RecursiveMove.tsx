@@ -15,7 +15,7 @@ import { ModalFolderChoose } from "~/components"
 import { useFetch, usePath, useRouter, useT } from "~/hooks"
 import { bus, fsRecursiveMove, handleRespWithNotifySuccess } from "~/utils"
 import { createSignal, onCleanup } from "solid-js"
-import { CreateFolderButton } from "./CopyMove"
+import { CreateFolderButton } from "./CreateFolderButton"
 
 export const RecursiveMove = () => {
   const {

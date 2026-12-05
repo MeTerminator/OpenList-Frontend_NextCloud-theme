@@ -1,66 +1,37 @@
-import {
-  IconButton,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuTrigger,
-} from "@hope-ui/solid"
-import { changeColor } from "seemly"
-import { BsGridFill, BsCardImage } from "solid-icons/bs"
-import { FaSolidListUl } from "solid-icons/fa"
-import { Switch, Match, For } from "solid-js"
-import { Dynamic } from "solid-js/web"
+import { For } from "solid-js"
+import { TbList, TbLayoutGrid, TbPhoto } from "solid-icons/tb"
 import { useT } from "~/hooks"
-import { getMainColor, LayoutType, layout, setLayout } from "~/store"
+import { layout, setLayout } from "~/store"
 
-const layouts = {
-  list: FaSolidListUl,
-  grid: BsGridFill,
-  image: BsCardImage,
-} as const
+const views = [
+  { key: "list", icon: TbList },
+  { key: "grid", icon: TbLayoutGrid },
+  { key: "image", icon: TbPhoto },
+] as const
 
 export const Layout = () => {
   const t = useT()
   return (
-    <Menu>
-      <MenuTrigger
-        as={IconButton}
-        color={getMainColor()}
-        bgColor={changeColor(getMainColor(), { alpha: 0.15 })}
-        _hover={{
-          bgColor: changeColor(getMainColor(), { alpha: 0.2 }),
-        }}
-        aria-label="switch layout"
-        compact
-        size="lg"
-        icon={
-          <Switch>
-            <Match when={layout() === "list"}>
-              <FaSolidListUl />
-            </Match>
-            <Match when={layout() === "grid"}>
-              <BsGridFill />
-            </Match>
-            <Match when={layout() === "image"}>
-              <BsCardImage />
-            </Match>
-          </Switch>
-        }
-      ></MenuTrigger>
-      <MenuContent>
-        <For each={Object.entries(layouts)}>
-          {(item) => (
-            <MenuItem
-              icon={<Dynamic component={item[1]} />}
-              onSelect={() => {
-                setLayout(item[0] as LayoutType)
-              }}
-            >
-              {t(`home.layouts.${item[0]}`)}
-            </MenuItem>
-          )}
-        </For>
-      </MenuContent>
-    </Menu>
+    <fieldset
+      class="drive-views"
+      aria-label={t("home.local_settings.global_default_layout")}
+    >
+      <For each={views}>
+        {(view) => (
+          <label title={t(`home.layouts.${view.key}`)}>
+            <input
+              type="radio"
+              name="drive-view"
+              checked={layout() === view.key}
+              aria-label={t(`home.layouts.${view.key}`)}
+              onChange={() => setLayout(view.key)}
+            />
+            <span>
+              <view.icon size={19} />
+            </span>
+          </label>
+        )}
+      </For>
+    </fieldset>
   )
 }

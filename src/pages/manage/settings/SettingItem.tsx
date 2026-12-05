@@ -35,7 +35,15 @@ export type ItemProps = SettingItem & {
 const Item = (props: ItemProps) => {
   const t = useT()
   return (
-    <FormControl w={props.w ?? "100%"} display="flex" flexDirection="column">
+    <FormControl
+      class="manage-field"
+      classList={{
+        "manage-field-switch": props.type === Type.Bool && !props.hideLabel,
+      }}
+      w={props.w ?? "100%"}
+      display="flex"
+      flexDirection="column"
+    >
       <Show when={!props.hideLabel}>
         <FormLabel for={props.key} display="flex" alignItems="center">
           {t(`settings.${props.key}`)}

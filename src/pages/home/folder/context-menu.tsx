@@ -26,12 +26,17 @@ const ItemContent = (props: { name: string }) => {
   return (
     <HStack spacing="$2">
       <Icon
-        p={operations[props.name].p ? "$1" : undefined}
         as={operations[props.name].icon}
-        boxSize="$7"
+        boxSize="$5"
         color={operations[props.name].color}
       />
-      <Text>{t(`home.toolbar.${props.name}`)}</Text>
+      <Text>
+        {t(
+          props.name === "move"
+            ? "home.workspace.cut"
+            : `home.toolbar.${props.name}`,
+        )}
+      </Text>
     </HStack>
   )
 }
@@ -62,6 +67,16 @@ export const ContextMenu = () => {
       theme={colorMode() !== "dark" ? "light" : "dark"}
       style="z-index: var(--hope-zIndices-popover)"
     >
+      <Item
+        hidden={() => selectedObjs().length !== 1 || !selectedObjs()[0].is_dir}
+        onClick={() => {
+          const folder = selectedObjs()[0]
+          if (folder?.is_dir)
+            bus.emit("open-file-tab", pathJoin(pathname(), folder.name))
+        }}
+      >
+        {t("home.workspace.open_tab")}
+      </Item>
       <Show when={openWithPreviews().length > 0}>
         <Submenu label={<ItemContent name="open_with" />}>
           <For each={openWithPreviews()}>

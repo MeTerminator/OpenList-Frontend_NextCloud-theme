@@ -1,11 +1,12 @@
-import { Box, Center, Flex, HStack, useColorModeValue } from "@hope-ui/solid"
-import { FullLoading, SwitchColorMode, SwitchLanguageWhite } from "~/components"
+import "~/app/workspace.css"
+import { Box, Center, Flex, HStack } from "@hope-ui/solid"
+import { SwitchColorMode, SwitchLanguageWhite } from "~/components"
 import { useT, useTitle } from "~/hooks"
 import { Header } from "./Header"
 import { SideMenu } from "./SideMenu"
 import { side_menu_items } from "./sidemenu_items"
 import { Route, Routes } from "@solidjs/router"
-import { createMemo, For, Suspense } from "solid-js"
+import { createMemo, For } from "solid-js"
 import { routes } from "./routes"
 import { getBackendKind } from "~/utils/backend"
 
@@ -17,20 +18,20 @@ const Manage = () => {
   )
   return (
     <Box
+      class="cloud-shell manage-shell"
       css={{
         "--hope-colors-background": "var(--hope-colors-loContrast)",
       }}
-      bgColor="$background"
       w="$full"
     >
       <Header />
-      <Flex w="$full" h="calc(100vh - 64px)">
+      <Flex class="manage-frame" w="$full">
         <Box
+          class="manage-rail"
           display={{ "@initial": "none", "@sm": "block" }}
           w="$56"
           h="$full"
-          shadow="$md"
-          bgColor={useColorModeValue("$background", "$neutral2")()}
+
           overflowY="auto"
         >
           <SideMenu items={side_menu_items} />
@@ -42,6 +43,8 @@ const Manage = () => {
           </Center>
         </Box>
         <Box
+          as="main"
+          class="manage-content"
           w={{
             "@initial": "$full",
             "@sm": "calc(100% - 14rem)",

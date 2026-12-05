@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  solid-contextmenu@0.0.2: e6c94ad87692dba2bf8e0b0aa86b4676c60ddd09ba0507a1770ba22fcd956271
   vite-plugin-dynamic-base: c69f39930b54b1fa4a59b7d2489872deefef64760ef376e1d8776e1eea37b8b6
 
 importers:
@@ -145,7 +146,7 @@ importers:
         version: 0.2.0
       solid-contextmenu:
         specifier: 0.0.2
-        version: 0.0.2(solid-js@1.9.18)(solid-transition-group@0.3.0(solid-js@1.9.18))
+        version: 0.0.2(patch_hash=e6c94ad87692dba2bf8e0b0aa86b4676c60ddd09ba0507a1770ba22fcd956271)(solid-js@1.9.18)(solid-transition-group@0.3.0(solid-js@1.9.18))
       solid-icons:
         specifier: 1.1.0
         version: 1.1.0(solid-js@1.9.18)
@@ -6876,7 +6877,7 @@ snapshots:
 
   smoothscroll@0.4.0: {}
 
-  solid-contextmenu@0.0.2(solid-js@1.9.18)(solid-transition-group@0.3.0(solid-js@1.9.18)):
+  solid-contextmenu@0.0.2(patch_hash=e6c94ad87692dba2bf8e0b0aa86b4676c60ddd09ba0507a1770ba22fcd956271)(solid-js@1.9.18)(solid-transition-group@0.3.0(solid-js@1.9.18)):
     dependencies:
       clsx: 1.2.1
       mitt: 3.0.1

@@ -4,6 +4,7 @@ import { useContextMenu } from "solid-contextmenu"
 import SelectionArea from "@viselect/vanilla"
 import {
   checkboxOpen,
+  toggleCheckbox,
   haveSelected,
   local,
   objStore,
@@ -44,7 +45,7 @@ export function useSelectWithMouse() {
 
   const registerSelectContainer = () => {
     createEffect(() => {
-      if (!isMouseSupported()) {
+      if (isMobile) {
         const area = document.querySelector(".viselect-container")
         area?.addEventListener("mousedown", saveSelectionCache)
         onCleanup(() =>
@@ -53,12 +54,16 @@ export function useSelectWithMouse() {
         return
       }
       const selection = new SelectionArea({
+        features: { singleTap: { allow: checkboxOpen() }, touch: false },
+        behaviour: { startThreshold: { x: 4, y: 4 } },
         selectionAreaClass: "viselect-selection-area",
         startAreas: [".viselect-container"],
         boundaries: [".viselect-container"],
         selectables: [".viselect-item"],
       })
-      selection.on("beforestart", () => {
+      selection.on("beforestart", ({ event }) => {
+        if ((event?.target as Element)?.closest("button, input, label"))
+          return false
         saveSelectionCache()
         selection.clearSelection(true, true)
         selection.select(".viselect-item.selected", true)
@@ -88,6 +93,9 @@ export function useSelectWithMouse() {
           }
         },
       )
+      selection.on("stop", () => {
+        if (!checkboxOpen() && haveSelected()) toggleCheckbox()
+      })
       onCleanup(() => selection.destroy())
     })
   }

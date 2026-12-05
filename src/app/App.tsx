@@ -166,11 +166,8 @@ const App: Component = () => {
     }
   })
 
-  // 后台管理、登录与初始化页面不显示媒体库侧栏
-  const hideMediaSidebarPath = () =>
-    ["/@manage", "/@login", "/@init"].some((p) => pathname().startsWith(p))
   const mediaSidebarVisible = () =>
-    mediaEnabled() && mediaSidebarOpen() && !hideMediaSidebarPath()
+    mediaEnabled() && mediaSidebarOpen() && pathname().startsWith("/@media/")
   return (
     <>
       <Portal>
@@ -191,7 +188,7 @@ const App: Component = () => {
         <Show when={mediaSidebarVisible()}>
           <MediaSidebar />
         </Show>
-        <Show when={!hideMediaSidebarPath()}>
+        <Show when={pathname().startsWith("/@media/")}>
           <MediaSidebarFloatingTrigger />
         </Show>
         <Box flex="1" minW="0">

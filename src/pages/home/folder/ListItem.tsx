@@ -1,19 +1,18 @@
 import {
   HStack,
-  Icon,
   Progress,
   ProgressIndicator,
   ProgressLabel,
   Text,
 } from "@hope-ui/solid"
+import { TbDots } from "solid-icons/tb"
 import { Motion } from "solid-motionone"
 import { useContextMenu } from "solid-contextmenu"
-import { batch, Show } from "solid-js"
+import { Show } from "solid-js"
 import { LinkWithPush } from "~/components"
-import { usePath, useRouter, useUtil } from "~/hooks"
+import { usePath, useRouter, useUtil, useT } from "~/hooks"
 import {
   checkboxOpen,
-  getMainColor,
   getSettingBool,
   local,
   OrderBy,
@@ -30,7 +29,7 @@ import {
   toReadableUsage,
   nearlyFull,
 } from "~/utils"
-import { getIconByObj } from "~/utils/icon"
+import { FileGlyph } from "./FileGlyph"
 import { ItemCheckbox, useSelectWithMouse } from "./helper"
 
 export interface Col {
@@ -46,6 +45,7 @@ export const cols: Col[] = [
 ]
 
 export const ListItem = (props: { obj: StoreObj; index: number }) => {
+  const t = useT()
   const { isHide } = useUtil()
   if (isHide(props.obj)) {
     return null
@@ -55,11 +55,23 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
   const { pushHref, to } = useRouter()
   const { openWithDoubleClick, toggleWithClick, restoreSelectionCache } =
     useSelectWithMouse()
+  const openMenu = (event: MouseEvent) => {
+    selectIndex(props.index, true, true)
+    const anchor =
+      event.detail === 0 && event.type === "click"
+        ? (event.currentTarget as HTMLElement).getBoundingClientRect()
+        : undefined
+    show(event, {
+      props: props.obj,
+      position: anchor && { x: anchor.left, y: anchor.bottom },
+    })
+  }
   const filenameStyle = () => local["list_item_filename_overflow"]
   return (
     <Motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      class="drive-row"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
       style={{
         width: "100%",
@@ -74,7 +86,6 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
         rounded="$lg"
         transition="all 0.3s"
         _hover={{
-          transform: "scale(1.01)",
           bgColor: hoverColor(),
         }}
         as={LinkWithPush}
@@ -100,15 +111,7 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
         onMouseEnter={() => {
           setPathAs(props.obj.name, props.obj.is_dir, true)
         }}
-        onContextMenu={(e: MouseEvent) => {
-          batch(() => {
-            // if (!checkboxOpen()) {
-            //   toggleCheckbox();
-            // }
-            selectIndex(props.index, true, true)
-          })
-          show(e, { props: props.obj })
-        }}
+        onContextMenu={openMenu}
       >
         <HStack class="name-box" spacing="$1" w={cols[0].w}>
           <Show when={checkboxOpen()}>
@@ -126,13 +129,8 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
               }}
             />
           </Show>
-          <Icon
-            class="icon"
-            boxSize="$6"
-            color={getMainColor()}
-            as={getIconByObj(props.obj)}
-            mr="$1"
-            cursor={props.obj.type !== ObjType.IMAGE ? "inherit" : "pointer"}
+          <span
+            class="drive-file-icon"
             on:click={(e: MouseEvent) => {
               if (props.obj.type !== ObjType.IMAGE) return
               if (e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -141,7 +139,9 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
               e.preventDefault()
               e.stopPropagation()
             }}
-          />
+          >
+            <FileGlyph obj={props.obj} />
+          </span>
           <Text
             class="name"
             css={{
@@ -215,6 +215,13 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
           {formatDate(props.obj.modified)}
         </Text>
       </HStack>
+      <button
+        class="drive-row-menu"
+        aria-label={t("home.toolbar.more") + " · " + props.obj.name}
+        onClick={openMenu}
+      >
+        <TbDots />
+      </button>
     </Motion.div>
   )
 }

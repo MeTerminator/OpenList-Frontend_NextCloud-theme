@@ -49,6 +49,8 @@ const SideMenuItemWithTo = (props: SideMenuItemProps) => {
   const isActive = () => pathname() === props.to
   return (
     <AnchorWithBase
+      class="manage-nav-item"
+      aria-current={isActive() ? "page" : undefined}
       cancelBase={props.to.startsWith("http")}
       display="flex"
       as={Link}
@@ -94,6 +96,10 @@ const SideMenuItemWithChildren = (props: SideMenuItemProps) => {
   return (
     <Box w="$full">
       <Flex
+        as="button"
+        type="button"
+        aria-expanded={open()}
+        class="manage-nav-item"
         justifyContent="space-between"
         onClick={() => {
           setOpen(!open())

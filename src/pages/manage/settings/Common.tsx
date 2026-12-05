@@ -9,7 +9,7 @@ import {
 } from "~/utils"
 import { createStore } from "solid-js/store"
 import { Button, HStack, VStack } from "@hope-ui/solid"
-import { createMemo, createSignal, Index } from "solid-js"
+import { createMemo, createSignal, Index, Show } from "solid-js"
 import { Item } from "./SettingItem"
 import { ResponsiveGrid } from "../common/ResponsiveGrid"
 import { setSettings as renewSettings } from "~/store"
@@ -24,7 +24,8 @@ export interface CommonSettingsProps {
 const CommonSettings = (props: CommonSettingsProps) => {
   const t = useT()
   const { pathname } = useRouter()
-  useManageTitle(`manage.sidemenu.${pathname().split("/").pop()}`)
+  const pageTitle = () => `manage.sidemenu.${pathname().split("/").pop()}`
+  useManageTitle(pageTitle())
   const [settingsLoading, getSettings] = useFetch((): PResp<SettingItem[]> =>
     r.get(`/admin/setting/list?group=${props.group}`),
   )
@@ -51,6 +52,9 @@ const CommonSettings = (props: CommonSettingsProps) => {
   })
   return (
     <VStack w="$full" alignItems="start" spacing="$2">
+      <Show when={pathname().startsWith("/@manage/settings/") && !props.keys}>
+        <h1 class="manage-page-title">{t(pageTitle())}</h1>
+      </Show>
       <ResponsiveGrid>
         <Index each={visible()}>
           {(item) => (
@@ -77,13 +81,14 @@ const CommonSettings = (props: CommonSettingsProps) => {
       </ResponsiveGrid>
       <HStack spacing="$2">
         <Button
-          colorScheme="accent"
           onClick={refresh}
           loading={settingsLoading() || loading() || defaultLoading()}
         >
           {t("global.refresh")}
         </Button>
         <Button
+          variant="solid"
+          colorScheme="info"
           loading={saveLoading()}
           onClick={async () => {
             const resp = await saveSettings()

@@ -1,159 +1,113 @@
 import { globalCss, HopeThemeConfig } from "@hope-ui/solid"
 import { hoverColor } from "~/utils"
 
+// Use Hope tokens here so portaled dialogs and menus follow the active theme.
+const focusRing = { outline: "2px solid $info9", outlineOffset: "2px" }
+const field = {
+  rounded: "10px",
+  borderColor: "$neutral7",
+  bgColor: "$loContrast",
+  _focus: { borderColor: "$info9", boxShadow: "0 0 0 1px $colors$info9" },
+  _invalid: { borderColor: "$danger9" },
+} as const
+const surface = {
+  rounded: "16px",
+  border: "1px solid $neutral5",
+  bgColor: "$loContrast",
+  shadow: "0 8px 32px rgb(12 39 58 / 18%)",
+} as const
+const option = { rounded: "10px", minH: "38px", px: "$3" } as const
+const overlay = { bgColor: "rgb(15 34 48 / 46%)" } as const
+const title = { fontSize: "$xl", fontWeight: "$semibold", pb: "$3" } as const
+
 const theme: HopeThemeConfig = {
   initialColorMode: "system",
   lightTheme: {
     colors: {
-      // background: "$neutral2",
       background: "#f7f8fa",
+      info3: "#e5f3fb",
+      info4: "#d5ebf8",
+      info8: "#579ac0",
+      info9: "#006da7",
+      info10: "#005e91",
+      info11: "#005785",
+    },
+  },
+  darkTheme: {
+    colors: {
+      info3: "#19394c",
+      info4: "#21485e",
+      info8: "#5498bd",
+      info9: "#177ab2",
+      info10: "#1471a5",
+      info11: "#9bd5f5",
     },
   },
   components: {
     Button: {
       baseStyle: {
         root: {
-          rounded: "$lg",
-          _active: {
-            transform: "scale(.95)",
-            transition: "0.2s",
-          },
-          _focus: {
-            boxShadow: "unset",
-          },
+          rounded: "$full",
+          fontWeight: "$semibold",
+          _focusVisible: focusRing,
         },
       },
-      defaultProps: {
-        root: {
-          colorScheme: "info",
-          variant: "subtle",
-        },
-      },
+      defaultProps: { root: { colorScheme: "neutral", variant: "subtle" } },
     },
-    IconButton: {
-      defaultProps: {
-        colorScheme: "info",
-        variant: "subtle",
-      },
-    },
+    IconButton: { defaultProps: { colorScheme: "neutral", variant: "ghost" } },
     Input: {
-      baseStyle: {
-        input: {
-          rounded: "$lg",
-          _focus: {
-            boxShadow: "unset",
-            borderColor: "$info8",
-          },
-        },
-      },
-      defaultProps: {
-        input: {
-          variant: "filled",
-        },
-      },
+      baseStyle: { input: field },
+      defaultProps: { input: { variant: "outline" } },
     },
     Textarea: {
-      baseStyle: {
-        rounded: "$lg",
-        _focus: {
-          boxShadow: "unset",
-          borderColor: "$info8",
-        },
-        resize: "vertical",
-        wordBreak: "break-all",
-      },
-      defaultProps: {
-        variant: "filled",
-      },
+      baseStyle: { ...field, resize: "vertical", wordBreak: "break-all" },
+      defaultProps: { variant: "outline" },
     },
     Select: {
       baseStyle: {
-        trigger: {
-          rounded: "$lg",
-          _focus: {
-            boxShadow: "unset",
-            borderColor: "$info8",
-          },
-        },
-        content: {
-          border: "none",
-          rounded: "$lg",
-        },
-        optionIndicator: {
-          color: "$info10",
-        },
+        trigger: field,
+        content: surface,
+        option,
+        optionIndicator: { color: "$info11" },
       },
-      defaultProps: {
-        root: {
-          variant: "filled",
-        },
-      },
+      defaultProps: { root: { variant: "outline" } },
     },
     Checkbox: {
-      defaultProps: {
-        root: {
-          colorScheme: "info",
-          variant: "filled",
-        },
-      },
+      baseStyle: { control: { rounded: "5px" } },
+      defaultProps: { root: { colorScheme: "info", variant: "outline" } },
     },
     Switch: {
-      defaultProps: {
-        root: {
-          colorScheme: "info",
-        },
-      },
+      baseStyle: { control: { rounded: "$full" } },
+      defaultProps: { root: { colorScheme: "info" } },
     },
-    Menu: {
+    Menu: { baseStyle: { content: { ...surface, p: "$1_5" }, item: option } },
+    Popover: { baseStyle: { content: surface } },
+    Modal: {
       baseStyle: {
-        content: {
-          rounded: "$md",
-          minW: "unset",
-          border: "unset",
-          // py: "0",
-        },
-        item: {
-          rounded: "$md",
-          py: "$1",
-          // mx: "0",
-        },
+        overlay,
+        content: { ...surface, rounded: "22px" },
+        header: title,
+        closeButton: { rounded: "$full" },
+        footer: { gap: "$2" },
       },
     },
-    Notification: {
+    Drawer: {
       baseStyle: {
-        root: {
-          rounded: "$lg",
-          border: "unset",
-        },
+        overlay,
+        content: { bgColor: "$loContrast" },
+        header: title,
+        closeButton: { rounded: "$full" },
       },
     },
-    Alert: {
-      baseStyle: {
-        root: {
-          rounded: "$lg",
-        },
-      },
-    },
+    Notification: { baseStyle: { root: { rounded: "16px", shadow: "$md" } } },
+    Alert: { baseStyle: { root: { rounded: "14px" } } },
     Anchor: {
       baseStyle: {
         rounded: "$lg",
         px: "$1_5",
         py: "$1",
-        _hover: {
-          bgColor: hoverColor(),
-          textDecoration: "none",
-        },
-        _focus: {
-          boxShadow: "unset",
-        },
-        _active: { transform: "scale(.95)", transition: "0.1s" },
-      },
-    },
-    Modal: {
-      baseStyle: {
-        content: {
-          rounded: "$lg",
-        },
+        _hover: { bgColor: hoverColor(), textDecoration: "none" },
+        _focusVisible: focusRing,
       },
     },
   },

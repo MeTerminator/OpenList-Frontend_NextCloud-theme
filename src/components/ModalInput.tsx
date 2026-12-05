@@ -164,7 +164,12 @@ export const ModalInput = (props: ModalInputProps) => {
           <Button onClick={props.onClose} colorScheme="neutral">
             {t("global.cancel")}
           </Button>
-          <Button loading={props.loading} onClick={() => submit()}>
+          <Button
+            variant="solid"
+            colorScheme="info"
+            loading={props.loading}
+            onClick={() => submit()}
+          >
             {t("global.ok")}
           </Button>
         </ModalFooter>

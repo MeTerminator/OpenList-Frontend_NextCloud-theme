@@ -1,4 +1,5 @@
 import {
+  Show,
   lazy,
   createEffect,
   createMemo,
@@ -7,6 +8,7 @@ import {
   Match,
   on,
 } from "solid-js"
+import { TbFolder } from "solid-icons/tb"
 import { layout } from "~/store"
 import { ContextMenu } from "./context-menu"
 import { Pager } from "./Pager"
@@ -81,6 +83,18 @@ const Folder = () => {
           <ImageLayout images={images()} />
         </Match>
       </Switch>
+      <Show
+        when={
+          layout() === "grid" &&
+          objStore.total === 0 &&
+          objStore.objs.length === 0
+        }
+      >
+        <div class="drive-empty">
+          <TbFolder />
+          <p>{t("home.workspace.empty")}</p>
+        </div>
+      </Show>
       <Pager />
       <Search />
       <ContextMenu />

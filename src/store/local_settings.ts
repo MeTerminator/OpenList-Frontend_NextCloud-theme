@@ -31,12 +31,6 @@ export const initialLocalSettings = [
     options: ["top", "bottom", "none"],
   },
   {
-    key: "show_sidebar",
-    default: "none",
-    type: "select",
-    options: ["none", "visible"],
-  },
-  {
     key: "show_count_msg",
     default: "none",
     type: "select",

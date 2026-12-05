@@ -1,9 +1,9 @@
-import { Heading, Icon, Image, Text, VStack } from "@hope-ui/solid"
+import { Heading, Image, Text, VStack } from "@hope-ui/solid"
 import { JSXElement } from "solid-js"
 import { useT } from "~/hooks"
-import { getMainColor, objStore } from "~/store"
+import { objStore } from "~/store"
 import { formatDate, getFileSize } from "~/utils"
-import { getIconByObj } from "~/utils/icon"
+import { FileGlyph } from "../folder/FileGlyph"
 
 export const FileInfo = (props: { children: JSXElement }) => {
   const t = useT()
@@ -11,13 +11,7 @@ export const FileInfo = (props: { children: JSXElement }) => {
     <VStack class="fileinfo" py="$6" spacing="$6" w="$full">
       <Image
         boxSize="$20"
-        fallback={
-          <Icon
-            color={getMainColor()}
-            boxSize="$20"
-            as={getIconByObj(objStore.obj)}
-          />
-        }
+        fallback={<FileGlyph obj={objStore.obj} size={80} />}
         src={objStore.obj.thumb}
       />
       <VStack spacing="$2">

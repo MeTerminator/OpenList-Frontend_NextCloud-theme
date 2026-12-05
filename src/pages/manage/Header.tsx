@@ -9,11 +9,11 @@ import {
   DrawerHeader,
   DrawerOverlay,
   Flex,
-  Heading,
   HStack,
   IconButton,
-  useColorModeValue,
 } from "@hope-ui/solid"
+import { WorkspaceBrand } from "~/components/WorkspaceBrand"
+import { LinkWithBase } from "~/components"
 import { TiThMenu } from "solid-icons/ti"
 import { IoExit } from "solid-icons/io"
 import { SwitchColorMode, SwitchLanguageWhite } from "~/components"
@@ -40,16 +40,13 @@ const Header = () => {
   return (
     <Box
       as="header"
+      class="cloud-header"
       position="sticky"
       top="0"
       left="0"
       right="0"
       zIndex="$sticky"
-      height="64px"
       flexShrink={0}
-      shadow="$md"
-      p="$4"
-      bgColor={useColorModeValue("$background", "$neutral2")()}
     >
       <Flex alignItems="center" justifyContent="space-between" h="$full">
         <HStack spacing="$2">
@@ -60,16 +57,10 @@ const Header = () => {
             onClick={onOpen}
             size="sm"
           />
-          <Heading
-            fontSize="$xl"
-            color="$info9"
-            cursor="pointer"
-            onClick={() => {
-              to("/@manage")
-            }}
-          >
-            {t("manage.title")}
-          </Heading>
+          <WorkspaceBrand href="/" />
+          <LinkWithBase class="cloud-section" href="/@manage">
+            {t("home.footer.manage")}
+          </LinkWithBase>
         </HStack>
         <HStack spacing="$1">
           <IconButton

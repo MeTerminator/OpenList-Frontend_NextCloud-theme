@@ -224,7 +224,6 @@ const ItemContent = (props: { name: string }) => {
   return (
     <HStack spacing="$2">
       <Icon
-        p={operations[props.name].p ? "$1" : undefined}
         as={operations[props.name].icon}
         boxSize="$7"
         color={operations[props.name].color}

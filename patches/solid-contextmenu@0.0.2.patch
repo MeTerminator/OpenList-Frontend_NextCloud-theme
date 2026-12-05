@@ -1,0 +1,13 @@
+diff --git a/dist/solid-contextmenu.js b/dist/solid-contextmenu.js
+index 8f6916424d7bdeeb717ca665953272f3de2ee35c..ef9f2f5ab4c3dee21d868d711a54d443ceeaafc8 100644
+--- a/dist/solid-contextmenu.js
++++ b/dist/solid-contextmenu.js
+@@ -254,7 +254,7 @@ const ue = /* @__PURE__ */ W("<div></div>", 2), $e = () => (() => {
+       y: d
+     }), console.log($());
+   }, [r, y] = D(!1), v = () => {
+-    y(!0), C();
++    y(!0), queueMicrotask(() => r() && a?.isConnected && C());
+   };
+   return L.on("hide", (n) => {
+     n === A && y(!1);
