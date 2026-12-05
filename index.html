@@ -26,7 +26,15 @@
         api: undefined,
         main_color: undefined,
       }
-      window.__dynamic_base__ = window.OPENLIST_CONFIG.cdn || ""
+      var assetBase = (
+        window.OPENLIST_CONFIG.cdn ||
+        window.OPENLIST_CONFIG.base_path ||
+        ""
+      ).replace(/\/+$/, "")
+      window.__dynamic_base__ =
+        assetBase && !/^(?:[a-z][a-z\d+.-]*:)?\//i.test(assetBase)
+          ? "/" + assetBase
+          : assetBase
     </script>
   </head>
   <body>

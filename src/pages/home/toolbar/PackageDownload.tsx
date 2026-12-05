@@ -1,7 +1,7 @@
 import "~/utils/zip-stream.js"
 import streamSaver from "streamsaver"
 import { getLinkByDirAndObj, useRouter, useT } from "~/hooks"
-import { fsList, joinBase, pathBase, pathJoin } from "~/utils"
+import { assetPath, fsList, pathBase, pathJoin } from "~/utils"
 import { password, selectedObjs as _selectedObjs } from "~/store"
 import { createSignal, For, Show } from "solid-js"
 import {
@@ -14,7 +14,7 @@ import {
 } from "@hope-ui/solid"
 import { Obj } from "~/types"
 
-streamSaver.mitm = joinBase("streamer", "mitm.html")
+streamSaver.mitm = assetPath("streamer/mitm.html")
 const trimSlash = (str: string) => {
   return str.replace(/^\/+|\/+$/g, "")
 }

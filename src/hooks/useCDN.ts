@@ -1,7 +1,7 @@
-import { joinBase } from "~/utils"
+import { assetPath } from "~/utils"
 
 export const useCDN = () => {
-  const static_path = joinBase("static")
+  const staticPath = assetPath("static")
 
   // OpenList Resource CDN: https://github.com/OpenListTeam/OpenList-Resource
   const resource = "https://res.oplist.org.cn"
@@ -20,17 +20,17 @@ export const useCDN = () => {
     return `${resource}/${path}`
   }
 
-  const monacoPath = () => `${static_path}/monaco-editor/vs`
+  const monacoPath = () => `${staticPath}/monaco-editor/vs`
 
-  const katexCSSPath = () => `${static_path}/katex/katex.min.css`
+  const katexCSSPath = () => `${staticPath}/katex/katex.min.css`
 
-  const mermaidJSPath = () => `${static_path}/mermaid/mermaid.min.js`
+  const mermaidJSPath = () => `${staticPath}/mermaid/mermaid.min.js`
 
-  const libHeifPath = () => `${static_path}/libheif`
+  const libHeifPath = () => `${staticPath}/libheif`
 
-  const libAssPath = () => `${static_path}/libass-wasm`
+  const libAssPath = () => `${staticPath}/libass-wasm`
 
-  const fontsPath = () => `${static_path}/fonts`
+  const fontsPath = () => `${staticPath}/fonts`
 
   // Office preview libs — always served from resource CDN (not bundled locally)
   const pptBasePath = () => res("ppt.js")

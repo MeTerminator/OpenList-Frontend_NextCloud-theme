@@ -1,3 +1,5 @@
+export const assetPath = (path: string) => `${window.__dynamic_base__}/${path}`
+
 // api and base_path both don't endsWith /
 
 export let base_path = ""

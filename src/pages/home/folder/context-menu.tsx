@@ -15,6 +15,7 @@ import {
 import { operations } from "../toolbar/operations"
 import { createMemo, createResource, For, Show } from "solid-js"
 import {
+  assetPath,
   encodePath,
   fsList,
   bus,
@@ -307,7 +308,7 @@ export const ContextMenu = () => {
                   <Image
                     m="0 auto"
                     boxSize="$7"
-                    src={`${window.__dynamic_base__}/images/${player.icon}.webp`}
+                    src={assetPath(`images/${player.icon}.webp`)}
                   />
                   <Text>{player.name}</Text>
                 </HStack>
