@@ -126,7 +126,8 @@ const ListLayout = () => {
   const [initialOrder, setInitialOrder] = createSignal<OrderBy>()
   const [initialReverse, setInitialReverse] = createSignal(false)
 
-  const { registerSelectContainer, captureContentMenu } = useSelectWithMouse()
+  const { registerSelectContainer, captureSelectionClick, captureContentMenu } =
+    useSelectWithMouse()
   registerSelectContainer()
 
   onMount(() => {
@@ -140,6 +141,7 @@ const ListLayout = () => {
 
   return (
     <VStack
+      oncapture:click={captureSelectionClick}
       oncapture:contextmenu={captureContentMenu}
       class="list viselect-container"
       w="$full"

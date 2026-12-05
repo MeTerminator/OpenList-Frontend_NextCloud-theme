@@ -1,3 +1,4 @@
+import { workspaceScroller } from "~/utils/workspaceScroll"
 import { shouldKeepState, ObjStore, objStore, State } from "~/store/obj"
 import { getGlobalPage, setGlobalPage } from "~/hooks"
 import { encodePath } from "~/utils"
@@ -33,7 +34,7 @@ export const recordHistory = (path: string, page?: number) => {
   const history = {
     obj,
     page: page ?? getGlobalPage(),
-    scroll: window.scrollY,
+    scroll: workspaceScroller().scrollTop,
   }
   HistoryMap.set(key, history)
   console.log(`record history: [${key}]`)
@@ -48,7 +49,7 @@ export const recoverHistory = async (path: string, page?: number) => {
   await waitForNextFrame()
   ObjStore.set(JSON.parse(JSON.stringify(history.obj)))
   await waitForNextFrame()
-  window.scroll({ top: history.scroll })
+  workspaceScroller().scroll({ top: history.scroll })
 }
 
 export const hasHistory = (path: string, page?: number) => {

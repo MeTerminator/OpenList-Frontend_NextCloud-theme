@@ -9,6 +9,7 @@ import { useManageTitle } from "~/hooks"
 type Route = Pick<SideMenuItem, "to" | "component" | "backend">
 
 const hide_routes: Route[] = [
+  { to: "/about", component: lazy(() => import("./About")) },
   {
     to: "/storages/add",
     component: lazy(() => import("./storages/AddOrEdit")),

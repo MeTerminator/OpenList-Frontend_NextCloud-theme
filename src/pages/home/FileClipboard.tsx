@@ -11,7 +11,8 @@ import {
 import { TbClipboard, TbClipboardCheck, TbScissors, TbX } from "solid-icons/tb"
 import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
 import { usePath, useRouter, useT } from "~/hooks"
-import { HistoryMap, objStore, selectedObjs, State, userCan } from "~/store"
+import { useFileActionTarget } from "~/hooks/useFileActionTarget"
+import { HistoryMap, objStore, State, userCan } from "~/store"
 import {
   bus,
   encodePath,
@@ -30,6 +31,7 @@ type Transfer = {
 export function FileClipboard() {
   const t = useT()
   const { pathname, isShare } = useRouter()
+  const { directory, items: selectedObjs } = useFileActionTarget()
   const { refresh } = usePath()
   const [clip, setClip] = createSignal<Transfer>()
   const [busy, setBusy] = createSignal(false)
@@ -53,11 +55,16 @@ export function FileClipboard() {
     !objStore.err &&
     objStore.write
   const stage = (mode: Transfer["mode"]) => {
-    if (!available() || busy() || !userCan(mode) || !selectedObjs().length)
+    if (
+      (!available() && (isShare() || objStore.state !== State.File)) ||
+      busy() ||
+      !userCan(mode) ||
+      !selectedObjs().length
+    )
       return false
     setClip({
       mode,
-      source: pathname(),
+      source: directory(),
       items: selectedObjs().map((o) => ({ name: o.name, directory: o.is_dir })),
     })
     setPolicy("default")

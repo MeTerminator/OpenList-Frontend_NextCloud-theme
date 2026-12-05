@@ -1,3 +1,4 @@
+import { TbBook, TbFileText, TbBooks, TbStar, TbDownload } from "solid-icons/tb"
 import { resolveMediaCover } from "~/utils/media_cover"
 import { accentGradient } from "~/utils/accent"
 import { createSignal, createResource, createMemo, Show, For } from "solid-js"
@@ -79,7 +80,9 @@ const BookReader = (props: {
           "flex-shrink": "0",
         }}
       >
-        <span style={{ "font-size": "18px" }}>📖</span>
+        <span style={{ "font-size": "18px" }}>
+          <TbBook class="ui-glyph" aria-hidden="true" />
+        </span>
         <span
           style={{
             color: "#e2e8f0",
@@ -131,7 +134,9 @@ const BookReader = (props: {
               height: "100%",
             }}
           >
-            <div style={{ "font-size": "64px" }}>📄</div>
+            <div style={{ "font-size": "64px" }}>
+              <TbFileText class="ui-glyph" aria-hidden="true" />
+            </div>
             <div style={{ "font-size": "16px" }}>
               {t("media.book.unsupported_format", {
                 ext: ext().toUpperCase(),
@@ -162,7 +167,8 @@ const BookReader = (props: {
               }}
               style={{ ...mediaPrimaryBtn(), "text-decoration": "none" }}
             >
-              ⬇ {t("media.book.download_file")}
+              <TbDownload class="ui-glyph" aria-hidden="true" />{" "}
+              {t("media.book.download_file")}
             </a>
           </div>
         </Show>
@@ -239,7 +245,9 @@ const BookCard = (props: { item: MediaItem }) => {
                 background: coverFallbackBg(),
               }}
             >
-              <span style={{ "font-size": "40px" }}>📚</span>
+              <span style={{ "font-size": "40px" }}>
+                <TbBooks class="ui-glyph" aria-hidden="true" />
+              </span>
               <span
                 style={{
                   color: subColor(),
@@ -484,7 +492,7 @@ const BookDetail = (props: { id: string; onBack: () => void }) => {
                       "font-size": "64px",
                     }}
                   >
-                    📚
+                    <TbBooks class="ui-glyph" aria-hidden="true" />
                   </div>
                 }
               >
@@ -566,7 +574,8 @@ const BookDetail = (props: { id: string; onBack: () => void }) => {
                     "margin-bottom": "12px",
                   }}
                 >
-                  ⭐ {data().rating.toFixed(1)}
+                  <TbStar class="ui-glyph" aria-hidden="true" />{" "}
+                  {data().rating.toFixed(1)}
                 </div>
               </Show>
 
@@ -588,7 +597,8 @@ const BookDetail = (props: { id: string; onBack: () => void }) => {
                     "margin-bottom": "20px",
                   }}
                 >
-                  📖 {t("media.book.read")}
+                  <TbBook class="ui-glyph" aria-hidden="true" />{" "}
+                  {t("media.book.read")}
                 </button>
               </Show>
 
@@ -672,7 +682,8 @@ const BookDetail = (props: { id: string; onBack: () => void }) => {
                                     : "none",
                                 }}
                               >
-                                📖 {label}
+                                <TbBook class="ui-glyph" aria-hidden="true" />{" "}
+                                {label}
                               </button>
                             )
                           }}
@@ -741,7 +752,11 @@ const BookLibrary = () => {
                 <>
                   <Show
                     when={item.cover}
-                    fallback={<span style={{ "font-size": "20px" }}>📚</span>}
+                    fallback={
+                      <span style={{ "font-size": "20px" }}>
+                        <TbBooks class="ui-glyph" aria-hidden="true" />
+                      </span>
+                    }
                   >
                     <img
                       src={resolveMediaCover(item.cover)}

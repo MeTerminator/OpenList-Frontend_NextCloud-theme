@@ -1,5 +1,6 @@
 {
   "zh-CN": {
+    "back_top": "返回顶部",
     "file_tree": "文件树",
     "paste_destination": "将 {{count}} 项粘贴到",
     "retry": "重试",
@@ -21,6 +22,7 @@
     "clear_clipboard": "清空剪贴板"
   },
   "zh-TW": {
+    "back_top": "回到頂端",
     "file_tree": "檔案樹",
     "paste_destination": "將 {{count}} 項貼到",
     "retry": "重試",

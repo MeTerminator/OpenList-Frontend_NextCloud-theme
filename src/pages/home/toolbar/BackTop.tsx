@@ -1,58 +1,50 @@
-import { Show, createSignal, onCleanup } from "solid-js"
-import { Box, Icon } from "@hope-ui/solid"
-import { FiArrowUp } from "solid-icons/fi"
-import { Motion } from "solid-motionone"
-import { isMobile } from "~/utils/compatibility"
-import { getMainColor } from "~/store"
+import { workspaceScroller } from "~/utils/workspaceScroll"
+import { createSignal, onCleanup } from "solid-js"
+import { TbArrowUp } from "solid-icons/tb"
+import { useT } from "~/hooks"
 
 export const useScrollListener = (
   callback: (e?: Event) => void,
   options?: { immediate?: boolean },
 ) => {
   if (options?.immediate) callback()
-  window.addEventListener("scroll", callback, { passive: true })
-  onCleanup(() => window.removeEventListener("scroll", callback))
+  const handleScroll = (event: Event) => {
+    if (event.target === workspaceScroller() || event.target === document)
+      callback(event)
+  }
+  document.addEventListener("scroll", handleScroll, {
+    passive: true,
+    capture: true,
+  })
+  onCleanup(() => document.removeEventListener("scroll", handleScroll, true))
 }
 
 export const BackTop = () => {
-  if (isMobile) return null
-
+  const t = useT()
   const [visible, setVisible] = createSignal(false)
-
-  useScrollListener(() => setVisible(window.scrollY > 100))
+  useScrollListener(() => setVisible(workspaceScroller().scrollTop > 100), {
+    immediate: true,
+  })
 
   return (
-    <Show when={visible()}>
-      <Box
-        as={Motion.div}
-        initial={{ y: -999 }}
-        animate={{ y: 0 }}
-        zIndex="$overlay"
-        pos="fixed"
-        right="$5"
-        top="0"
-        borderBottomRadius="50%"
-        bgColor="$whiteAlpha12"
-        color={getMainColor()}
-        overflow="hidden"
-        shadow="$lg"
-        _dark={{ bgColor: getMainColor(), color: "white" }}
-        _hover={{ bgColor: getMainColor(), color: "white" }}
-      >
-        <Icon
-          _focus={{
-            outline: "none",
-          }}
-          cursor="pointer"
-          boxSize="$7"
-          p="$1"
-          rounded="$lg"
-          as={FiArrowUp}
-          onClick={() => {
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }}
-        />
-      </Box>
-    </Show>
+    <button
+      type="button"
+      class="back-top"
+      classList={{ visible: visible() }}
+      disabled={!visible()}
+      aria-label={t("home.workspace.back_top")}
+      title={t("home.workspace.back_top")}
+      onClick={() =>
+        workspaceScroller().scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+        })
+      }
+    >
+      <TbArrowUp size={18} />
+    </button>
   )
 }

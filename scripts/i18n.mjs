@@ -24,6 +24,21 @@ langs
         fs.copyFileSync(path.join(sourceDir, file), target)
       }
     })
+    // Older translation bundles include pictograms in media navigation labels.
+    const mediaPath = path.join(langDir, "media.json")
+    const media = JSON.parse(
+      fs.readFileSync(mediaPath, "utf8").replace(/^\uFEFF/, ""),
+    )
+    for (const section of ["image", "book", "music", "video"]) {
+      for (const key of ["title", "favorite", "favorited"]) {
+        if (typeof media[section]?.[key] === "string")
+          media[section][key] = media[section][key].replace(
+            /^[\p{Extended_Pictographic}☆]\uFE0F?\s+/u,
+            "",
+          )
+      }
+    }
+    fs.writeFileSync(mediaPath, JSON.stringify(media, null, 2) + "\n")
     if (workspaceTranslations[lang]) {
       const file = path.join(langDir, "home.json")
       const home = JSON.parse(

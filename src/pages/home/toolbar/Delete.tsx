@@ -1,3 +1,4 @@
+import { useFileActionTarget } from "~/hooks/useFileActionTarget"
 import {
   Modal,
   ModalOverlay,
@@ -9,17 +10,18 @@ import {
   Checkbox,
   createDisclosure,
 } from "@hope-ui/solid"
-import { createSignal, onCleanup } from "solid-js"
+import { createEffect, on, createSignal, onCleanup } from "solid-js"
 import { useFetch, usePath, useRouter, useT } from "~/hooks"
-import { selectedObjs } from "~/store"
-import { bus, fsRemove, handleRespWithNotifySuccess } from "~/utils"
+import { objStore, State } from "~/store"
+import { encodePath, bus, fsRemove, handleRespWithNotifySuccess } from "~/utils"
 
 export const Delete = () => {
   const t = useT()
   const { isOpen, onOpen, onClose } = createDisclosure()
   const [loading, ok] = useFetch(fsRemove)
   const { refresh } = usePath()
-  const { pathname } = useRouter()
+  const { pathname, to } = useRouter()
+  const { directory, items: selectedObjs } = useFileActionTarget()
   const [followSeed, setFollowSeed] = createSignal(false)
   const handler = (name: string) => {
     if (name === "delete") {
@@ -27,6 +29,7 @@ export const Delete = () => {
       onOpen()
     }
   }
+  createEffect(on(pathname, onClose, { defer: true }))
   bus.on("tool", handler)
   onCleanup(() => {
     bus.off("tool", handler)
@@ -63,13 +66,17 @@ export const Delete = () => {
             colorScheme="danger"
             loading={loading()}
             onClick={async () => {
+              const preview = objStore.state === State.File
+              const original = pathname()
+              const parent = directory()
               const resp = await ok(
-                pathname(),
+                parent,
                 selectedObjs().map((obj) => obj.name),
                 followSeed(),
               )
               handleRespWithNotifySuccess(resp, () => {
-                refresh()
+                if (preview && original === pathname()) to(encodePath(parent))
+                else if (!preview) void refresh()
                 onClose()
               })
             }}

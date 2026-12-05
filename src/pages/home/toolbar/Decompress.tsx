@@ -1,3 +1,4 @@
+import { useFileActionTarget } from "~/hooks/useFileActionTarget"
 import {
   Checkbox,
   createDisclosure,
@@ -10,7 +11,7 @@ import { useFetch, usePath, useRouter, useT } from "~/hooks"
 import { bus, fsArchiveDecompress, handleRespWithNotifySuccess } from "~/utils"
 import { batch, createSignal, onCleanup } from "solid-js"
 import { ModalFolderChoose } from "~/components"
-import { selectedObjs } from "~/store"
+
 import { CreateFolderButton } from "./CreateFolderButton"
 
 export const Decompress = () => {
@@ -18,6 +19,7 @@ export const Decompress = () => {
   const { isOpen, onOpen, onClose } = createDisclosure()
   const [loading, ok] = useFetch(fsArchiveDecompress)
   const { pathname } = useRouter()
+  const { directory, items: selectedObjs } = useFileActionTarget()
   const { refresh } = usePath()
   const [innerPath, setInnerPath] = createSignal("")
   const [archivePass, setArchivePass] = createSignal("")
@@ -28,7 +30,7 @@ export const Decompress = () => {
   const [srcName, setSrcName] = createSignal<string[]>()
   const handler = (name: string) => {
     if (name === "decompress") {
-      const path = pathname()
+      const path = directory()
       batch(() => {
         setSrcPath(path)
         setSrcName(selectedObjs().map((o) => o.name))

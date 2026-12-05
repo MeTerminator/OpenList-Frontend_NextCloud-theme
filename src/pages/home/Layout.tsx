@@ -19,12 +19,16 @@ const Index = () => {
     notify.render(<Markdown children={announcement} />)
   }
   return (
-    <div class="cloud-shell">
+    <div class="cloud-shell file-workspace">
       <Header />
       <Toolbar />
-      <div class="drive-frame">
+      <div class="drive-frame" classList={{ "shared-workspace": isShare() }}>
         <Show when={scope()} keyed>
-          {(root) => <Sidebar root={root} />}
+          {(root) => (
+            <Show when={!isShare()}>
+              <Sidebar root={root} />
+            </Show>
+          )}
         </Show>
         <div class="workspace-main">
           <Show when={scope()} keyed>

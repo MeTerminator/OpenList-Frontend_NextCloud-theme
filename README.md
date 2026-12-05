@@ -10,10 +10,13 @@ OpenList’s file workspace brings directory browsing, file previews, and common
 
 ## Working with files
 
-- **Browse in tabs.** Use the arrows in the sidebar tree to expand folders. Select a folder or file name to open it in a new workspace tab. On small screens, use the file tree button to show or hide the sidebar.
+- **Browse in tabs.** Click a folder in the sidebar tree to expand or collapse it. Double-click its name to switch to its existing tab or open one. Middle-click to open another tab for the same folder. Select a file name to open its preview. Use **+** to open a tab. Tabs expand and collapse horizontally as they open and close, and respect the system’s reduced-motion preference. On small screens, use the file tree button to show or hide the sidebar.
+- **Scroll and search.** File lists and previews scroll inside the workspace while the header and tab bar stay visible. Use the arrow at the right end of the tab bar to return to the top. When search indexing is enabled, use the header search button or Ctrl/Cmd+K.
 - **Create and organize.** The folder toolbar provides upload, new file, and new folder actions when you have write access. Use the adjacent icons to refresh the directory or toggle selection checkboxes.
-- **Select multiple items.** Drag from an empty part of the file area, including the space below the last row. The bottom toolbar shows the available actions. Hover over an icon or focus it with the keyboard to reveal its label.
+- **Select multiple items.** Ctrl-click (Cmd-click on macOS) a file or folder to enter selection mode or toggle that item. Use a regular right-click to open the action menu. You can also drag from an empty part of the file area, including the space below the last row. The bottom toolbar shows the available actions. Hover over an icon or focus it with the keyboard to reveal its label.
 - **Copy or move across tabs.** Select items, choose **Copy** or **Cut**, open the destination folder, and choose **Paste here**. The confirmation dialog shows the destination and lets you overwrite or skip existing files. Copy operations can also add only new files and folders. When the selection contains only files, you can include transfer seed sidecars. The usual Ctrl/Cmd+C, X, and V shortcuts also work in the file workspace.
+- **Work with previews and shares.** The three-dot button in a file preview opens the same action menu as the file list, with actions based on file type and permissions. Public share pages use the full content area and hide the file tree.
+- **Open administration.** Choose **Manage** in the file sidebar.
 
 ## BUILD
 

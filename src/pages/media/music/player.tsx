@@ -1283,8 +1283,12 @@ export const MusicPlayer = () => {
                     }}
                   >
                     {currentMiniLyricIdx() >= 0
-                      ? miniLyricLines()[currentMiniLyricIdx()].text || "♪"
-                      : miniLyricLines()[0]?.text || "♪"}
+                      ? miniLyricLines()[currentMiniLyricIdx()].text || (
+                          <TbMusic class="ui-glyph" aria-hidden="true" />
+                        )
+                      : miniLyricLines()[0]?.text || (
+                          <TbMusic class="ui-glyph" aria-hidden="true" />
+                        )}
                   </div>
                   <div
                     style={{

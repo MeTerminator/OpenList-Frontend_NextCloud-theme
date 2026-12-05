@@ -17,7 +17,7 @@ function TreeNode(props: {
   path: string
   obj?: Obj
   label: string
-  openTab: (path: string) => void
+  openTab: (path: string, reuse?: boolean) => void
 }) {
   const t = useT()
   const { pathname } = useRouter()
@@ -83,7 +83,27 @@ function TreeNode(props: {
         <button
           class="tree-name"
           title={t("home.workspace.open_tab") + " · " + props.path}
-          onClick={() => props.openTab(props.path)}
+          aria-expanded={directory() ? expanded() : undefined}
+          onClick={(event) => {
+            if (!directory() || event.detail === 0)
+              props.openTab(props.path, directory())
+            else if (event.detail === 1) setExpanded(!expanded())
+          }}
+          onDblClick={() => {
+            if (directory()) {
+              setExpanded(true)
+              props.openTab(props.path, true)
+            }
+          }}
+          onMouseDown={(event) => {
+            if (event.button === 1) event.preventDefault()
+          }}
+          on:auxclick={(event) => {
+            if (event.button === 1) {
+              event.preventDefault()
+              props.openTab(props.path)
+            }
+          }}
         >
           <Show when={props.obj} fallback={<TbFolder />}>
             {(obj) => <FileGlyph obj={obj()} size={21} />}
@@ -136,66 +156,77 @@ export function Sidebar(props: { root: string }) {
   const { isShare, to } = useRouter()
   const [mobileOpen, setMobileOpen] = createSignal(false)
   const [version, setVersion] = createSignal(1)
-  const openTab = (path: string) => {
-    bus.emit("open-file-tab", path)
+  const openTab = (path: string, reuse = false) => {
+    bus.emit("open-file-tab", { path, reuse })
     setMobileOpen(false)
   }
   const rootLabel = () =>
     t(isShare() ? "manage.sidemenu.shares" : "home.workspace.all_files")
   return (
-    <aside class="file-sidebar" aria-label={t("home.workspace.navigation")}>
-      <button
-        class="sidebar-mobile"
-        aria-expanded={mobileOpen()}
-        aria-controls="file-sidebar-content"
-        onClick={() => setMobileOpen(!mobileOpen())}
-      >
-        <TbFolders />
-        {t("home.workspace.file_tree")}
-      </button>
-      <div id="file-sidebar-content" classList={{ open: mobileOpen() }}>
-        <nav>
-          <button onClick={() => openTab(props.root)}>
-            <TbFolder />
-            {rootLabel()}
-          </button>
-          <Show when={!isShare() && !UserMethods.is_guest(me())}>
-            <button onClick={() => to("/@manage/shares")}>
-              <TbShare />
-              {t("manage.sidemenu.shares")}
+    <aside class="sidebar-column" aria-label={t("home.workspace.navigation")}>
+      <div class="file-sidebar">
+        <button
+          class="sidebar-mobile"
+          aria-expanded={mobileOpen()}
+          aria-controls="file-sidebar-content"
+          onClick={() => setMobileOpen(!mobileOpen())}
+        >
+          <TbFolders />
+          {t("home.workspace.file_tree")}
+        </button>
+        <div id="file-sidebar-content" classList={{ open: mobileOpen() }}>
+          <nav>
+            <button onClick={() => openTab(props.root, true)}>
+              <TbFolder />
+              {rootLabel()}
             </button>
+            <Show when={!isShare() && !UserMethods.is_guest(me())}>
+              <button onClick={() => to("/@manage/shares")}>
+                <TbShare />
+                {t("manage.sidemenu.shares")}
+              </button>
+            </Show>
+            <button
+              onClick={() => {
+                setMobileOpen(false)
+                to("/@manage")
+              }}
+            >
+              <TbSettings />
+              {t("home.footer.manage")}
+            </button>
+          </nav>
+          <div class="tree-heading">
+            <strong>{t("home.workspace.file_tree")}</strong>
+            <button
+              aria-label={t("home.toolbar.refresh")}
+              onClick={() => setVersion((v) => v + 1)}
+            >
+              <TbRefresh />
+            </button>
+          </div>
+          <Show when={version()} keyed>
+            {(_version) => (
+              <ul class="file-tree">
+                <TreeNode
+                  path={props.root}
+                  label={rootLabel()}
+                  openTab={openTab}
+                />
+              </ul>
+            )}
           </Show>
-          <button
-            onClick={() => {
-              setMobileOpen(false)
-              bus.emit("tool", "local_settings")
-            }}
-          >
-            <TbSettings />
-            {t("home.toolbar.local_settings")}
-          </button>
-        </nav>
-        <div class="tree-heading">
-          <strong>{t("home.workspace.file_tree")}</strong>
-          <button
-            aria-label={t("home.toolbar.refresh")}
-            onClick={() => setVersion((v) => v + 1)}
-          >
-            <TbRefresh />
-          </button>
         </div>
-        <Show when={version()} keyed>
-          {(_version) => (
-            <ul class="file-tree">
-              <TreeNode
-                path={props.root}
-                label={rootLabel()}
-                openTab={openTab}
-              />
-            </ul>
-          )}
-        </Show>
       </div>
+      <footer class="sidebar-credit" classList={{ open: mobileOpen() }}>
+        <a
+          href="https://github.com/OpenListTeam/OpenList"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("home.footer.powered_by")}
+        </a>
+      </footer>
     </aside>
   )
 }

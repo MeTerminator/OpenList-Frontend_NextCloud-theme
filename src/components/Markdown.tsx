@@ -1,3 +1,4 @@
+import { workspaceScroller } from "~/utils/workspaceScroll"
 import { Anchor, Box, List, ListItem, useColorModeValue } from "@hope-ui/solid"
 import { createStorageSignal } from "@solid-primitives/storage"
 import { clsx } from "clsx"
@@ -53,7 +54,8 @@ function MarkdownToc(props: {
   const [tocList, setTocList] = createSignal<TocItem[]>([])
 
   useScrollListener(
-    () => setVisible(window.scrollY > 100 && tocList().length > 1),
+    () =>
+      setVisible(workspaceScroller().scrollTop > 100 && tocList().length > 1),
     { immediate: true },
   )
 
@@ -99,11 +101,12 @@ function MarkdownToc(props: {
     )
     if (!$target) return
 
+    const panel = document.getElementById("file-workspace-panel")
     const navBottom = Math.max(
       document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0,
-      0,
+      panel?.getBoundingClientRect().top ?? 0,
     )
-    window.scrollBy({
+    workspaceScroller().scrollBy({
       behavior: "smooth",
       top: $target.getBoundingClientRect().y - navBottom,
     })

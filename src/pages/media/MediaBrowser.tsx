@@ -1,4 +1,15 @@
 import {
+  TbList,
+  TbLayoutGrid,
+  TbFolders,
+  TbFolder,
+  TbHourglass,
+  TbInbox,
+  TbMovie,
+  TbStarFilled,
+  TbStar,
+} from "solid-icons/tb"
+import {
   createSignal,
   createResource,
   createEffect,
@@ -608,7 +619,11 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
                 cursor: "pointer",
               }}
             >
-              {mode === "waterfall" ? "⊞" : "☰"}
+              {mode === "waterfall" ? (
+                <TbLayoutGrid class="ui-glyph" aria-hidden="true" />
+              ) : (
+                <TbList class="ui-glyph" aria-hidden="true" />
+              )}
             </button>
           ))}
         </div>
@@ -637,7 +652,8 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
               cursor: "pointer",
             }}
           >
-            📂 {t("media.browser.all_folders")}
+            <TbFolders class="ui-glyph" aria-hidden="true" />{" "}
+            {t("media.browser.all_folders")}
           </button>
           <For each={foldersData() ?? []}>
             {(folder) => (
@@ -668,7 +684,8 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
                 }}
                 title={folder}
               >
-                📁 {folder.split("/").pop() || folder}
+                <TbFolder class="ui-glyph" aria-hidden="true" />{" "}
+                {folder.split("/").pop() || folder}
               </button>
             )}
           </For>
@@ -687,7 +704,7 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
             }}
           >
             <div style={{ "font-size": "32px", "margin-bottom": "12px" }}>
-              ⏳
+              <TbHourglass class="ui-glyph" aria-hidden="true" />
             </div>
             <div>{t("media.browser.loading")}</div>
           </div>
@@ -704,7 +721,7 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
               }}
             >
               <div style={{ "font-size": "48px", "margin-bottom": "12px" }}>
-                📭
+                <TbInbox class="ui-glyph" aria-hidden="true" />
               </div>
               <div>{t("media.browser.empty")}</div>
             </div>
@@ -765,7 +782,11 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
                             "z-index": "2",
                           }}
                         >
-                          {favorites()[item.id] ? "★" : "☆"}
+                          {favorites()[item.id] ? (
+                            <TbStarFilled class="ui-glyph" aria-hidden="true" />
+                          ) : (
+                            <TbStar class="ui-glyph" aria-hidden="true" />
+                          )}
                         </button>
                       </Show>
                     </div>
@@ -826,7 +847,9 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
                           props.renderListRow(item)
                         ) : (
                           <>
-                            <span style={{ "font-size": "20px" }}>🎬</span>
+                            <span style={{ "font-size": "20px" }}>
+                              <TbMovie class="ui-glyph" aria-hidden="true" />
+                            </span>
                             <span
                               style={{
                                 color: listItemTextColor(),
@@ -867,7 +890,14 @@ export const MediaBrowser = (props: MediaBrowserProps) => {
                               "flex-shrink": "0",
                             }}
                           >
-                            {favorites()[item.id] ? "★" : "☆"}
+                            {favorites()[item.id] ? (
+                              <TbStarFilled
+                                class="ui-glyph"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <TbStar class="ui-glyph" aria-hidden="true" />
+                            )}
                           </button>
                         </Show>
                       </div>

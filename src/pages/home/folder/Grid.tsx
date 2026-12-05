@@ -6,8 +6,12 @@ import { smartCountMsg, local, objStore } from "~/store"
 import { useSelectWithMouse } from "./helper"
 
 const GridLayout = () => {
-  const { isMouseSupported, registerSelectContainer, captureContentMenu } =
-    useSelectWithMouse()
+  const {
+    isMouseSupported,
+    registerSelectContainer,
+    captureSelectionClick,
+    captureContentMenu,
+  } = useSelectWithMouse()
   registerSelectContainer()
   return (
     <>
@@ -19,6 +23,7 @@ const GridLayout = () => {
         </Box>
       </Show>
       <Grid
+        oncapture:click={captureSelectionClick}
         oncapture:contextmenu={captureContentMenu}
         class="viselect-container"
         w="$full"

@@ -3,7 +3,7 @@ import { SeedInfo, TorrentInfo } from "~/types"
 
 type Events = {
   "tree-refresh": string[]
-  "open-file-tab": string
+  "open-file-tab": { path: string; reuse?: boolean }
   to: string
   gallery: string
   tool: string

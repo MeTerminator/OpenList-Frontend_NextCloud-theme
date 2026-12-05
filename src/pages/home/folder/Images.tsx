@@ -27,11 +27,16 @@ const ImageLayout = (props: { images: StoreObj[] }) => {
       </For>
     </Grid>
   ))
-  const { isMouseSupported, registerSelectContainer, captureContentMenu } =
-    useSelectWithMouse()
+  const {
+    isMouseSupported,
+    registerSelectContainer,
+    captureSelectionClick,
+    captureContentMenu,
+  } = useSelectWithMouse()
   registerSelectContainer()
   return (
     <VStack
+      oncapture:click={captureSelectionClick}
       oncapture:contextmenu={captureContentMenu}
       class="viselect-container"
       spacing="$2"

@@ -1,4 +1,5 @@
-import { useFetch, useRouter, useT, useUtil } from "~/hooks"
+import { useFileActionTarget } from "~/hooks/useFileActionTarget"
+import { useFetch, useT, useUtil } from "~/hooks"
 import {
   bus,
   getExpireDate,
@@ -35,14 +36,14 @@ import {
   ShareInfo,
 } from "~/types"
 import { createStore } from "solid-js/store"
-import { getSetting, me, selectedObjs } from "~/store"
+import { getSetting, me } from "~/store"
 import { TbRefresh } from "solid-icons/tb"
 import { SelectOptions, MultiPathInput } from "~/components"
 
 export const Share = () => {
   const t = useT()
   const [link, setLink] = createSignal("")
-  const { pathname } = useRouter()
+  const { directory, items: selectedObjs } = useFileActionTarget()
   const handler = (name: string) => {
     if (name === "share") {
       batch(() => {
@@ -51,8 +52,8 @@ export const Share = () => {
         setExpireValid(true)
         const paths = selectedObjs().map((obj) => {
           const split =
-            pathname().endsWith("/") || obj.name.startsWith("/") ? "" : "/"
-          return `${me().base_path}${pathname()}${split}${obj.name}`
+            directory().endsWith("/") || obj.name.startsWith("/") ? "" : "/"
+          return `${me().base_path}${directory()}${split}${obj.name}`
         })
         setShare({
           files: paths,

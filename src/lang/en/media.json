@@ -1,6 +1,6 @@
 {
   "image": {
-    "title": "🖼️ Photo Gallery",
+    "title": "Photo Gallery",
     "fullscreen": "Fullscreen (F)",
     "zoom_in": "Zoom in",
     "zoom_out": "Zoom out",
@@ -18,7 +18,7 @@
     "exif_software": "Software"
   },
   "book": {
-    "title": "📚 eBooks & Journals",
+    "title": "eBooks & Journals",
     "pdf_load_failed": "Failed to load PDF",
     "load_failed": "Failed to load EPUB",
     "loading": "Loading...",
@@ -105,7 +105,7 @@
     "open": "Open details"
   },
   "music": {
-    "title": "🎵 Music Library",
+    "title": "Music Library",
     "unknown_album": "Unknown album",
     "unknown_artist": "Unknown artist",
     "track_count": "{{count}} tracks",
@@ -145,7 +145,7 @@
     "close": "Close player"
   },
   "video": {
-    "title": "🎬 Video Library",
+    "title": "Video Library",
     "decode_disabled": "Disabled",
     "decode_audio_only": "Audio only",
     "decode_all": "Full decode",
@@ -154,8 +154,8 @@
     "mode_reload_confirm": "Switching player mode requires a page reload. Reload now?",
     "audio_fallback": "Unsupported audio codec, switched to MediaBunny audio decoding",
     "strm_failed": "Failed to download STRM",
-    "favorited": "★ Favorited",
-    "favorite": "☆ Favorite",
+    "favorited": "Favorited",
+    "favorite": "Favorite",
     "movie": "Movie",
     "tv": "TV Series",
     "unsupported": "The browser cannot play this video (unsupported container or codec). Try a local player instead.",

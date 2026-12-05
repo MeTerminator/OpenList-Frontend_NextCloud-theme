@@ -1,4 +1,12 @@
-﻿import { resolveMediaCover } from "~/utils/media_cover"
+import {
+  TbStar,
+  TbMovie,
+  TbDisc,
+  TbVolumeOff,
+  TbVolume,
+  TbPlayerPlay,
+} from "solid-icons/tb"
+import { resolveMediaCover } from "~/utils/media_cover"
 import { accentGradient } from "~/utils/accent"
 import {
   createSignal,
@@ -203,7 +211,7 @@ const VideoCard = (props: { item: MediaItem }) => {
                 color: subColor(),
               }}
             >
-              🎬
+              <TbMovie class="ui-glyph" aria-hidden="true" />
             </div>
           }
         >
@@ -235,7 +243,8 @@ const VideoCard = (props: { item: MediaItem }) => {
               "font-weight": "600",
             }}
           >
-            ⭐ {props.item.rating.toFixed(1)}
+            <TbStar class="ui-glyph" aria-hidden="true" />{" "}
+            {props.item.rating.toFixed(1)}
           </div>
         </Show>
         {/* 悬浮详情 */}
@@ -1029,7 +1038,11 @@ const VideoPlayer = (props: {
                 cursor: "pointer",
               }}
             >
-              {volMuted() || volValue() === 0 ? "🔇" : "🔊"}
+              {volMuted() || volValue() === 0 ? (
+                <TbVolumeOff class="ui-glyph" aria-hidden="true" />
+              ) : (
+                <TbVolume class="ui-glyph" aria-hidden="true" />
+              )}
             </button>
           </div>
         </Portal>
@@ -1249,7 +1262,7 @@ const VideoDetail = (props: { id: string; onBack: () => void }) => {
                         color: coverFallbackColor(),
                       }}
                     >
-                      🎬
+                      <TbMovie class="ui-glyph" aria-hidden="true" />
                     </div>
                   }
                 >
@@ -1357,7 +1370,8 @@ const VideoDetail = (props: { id: string; onBack: () => void }) => {
                         "font-weight": "600",
                       }}
                     >
-                      ⭐ {data().rating.toFixed(1)}
+                      <TbStar class="ui-glyph" aria-hidden="true" />{" "}
+                      {data().rating.toFixed(1)}
                     </span>
                   </Show>
                   <Show when={data().release_date}>
@@ -1464,7 +1478,8 @@ const VideoDetail = (props: { id: string; onBack: () => void }) => {
                           "margin-bottom": "10px",
                         }}
                       >
-                        💿 {t("media.video.iso_title")}
+                        <TbDisc class="ui-glyph" aria-hidden="true" />{" "}
+                        {t("media.video.iso_title")}
                       </div>
                       <p
                         style={{
@@ -1634,7 +1649,17 @@ const VideoDetail = (props: { id: string; onBack: () => void }) => {
                                           : "none",
                                       }}
                                     >
-                                      {isDiscImage(ep.file_name) ? "💿" : "▶"}{" "}
+                                      {isDiscImage(ep.file_name) ? (
+                                        <TbDisc
+                                          class="ui-glyph"
+                                          aria-hidden="true"
+                                        />
+                                      ) : (
+                                        <TbPlayerPlay
+                                          class="ui-glyph"
+                                          aria-hidden="true"
+                                        />
+                                      )}{" "}
                                       {label}
                                     </button>
                                   )
@@ -1709,7 +1734,11 @@ const VideoLibrary = () => {
                 <>
                   <Show
                     when={item.cover}
-                    fallback={<span style={{ "font-size": "20px" }}>🎬</span>}
+                    fallback={
+                      <span style={{ "font-size": "20px" }}>
+                        <TbMovie class="ui-glyph" aria-hidden="true" />
+                      </span>
+                    }
                   >
                     <img
                       src={resolveMediaCover(item.cover)}
@@ -1779,7 +1808,8 @@ const VideoLibrary = () => {
                         "flex-shrink": "0",
                       }}
                     >
-                      ⭐ {item.rating.toFixed(1)}
+                      <TbStar class="ui-glyph" aria-hidden="true" />{" "}
+                      {item.rating.toFixed(1)}
                     </span>
                   </Show>
                 </>

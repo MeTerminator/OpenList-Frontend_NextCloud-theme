@@ -1,23 +1,6 @@
-import { For, Show } from "solid-js"
-import {
-  IconButton,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuTrigger,
-} from "@hope-ui/solid"
-import { mediaEnabled, mediaTypeEnabled } from "~/store/media"
+import { Show } from "solid-js"
 import { WorkspaceBrand } from "~/components/WorkspaceBrand"
-import {
-  TbBook,
-  TbMovie,
-  TbMusic,
-  TbPhoto,
-  TbApps,
-  TbShare,
-  TbSearch,
-  TbUser,
-} from "solid-icons/tb"
+import { TbSearch, TbUser } from "solid-icons/tb"
 import { LinkWithBase } from "~/components"
 import { MediaSidebarTrigger } from "~/components/MediaSidebar"
 import { useRouter, useT } from "~/hooks"
@@ -27,16 +10,9 @@ import { bus } from "~/utils"
 import { isMac } from "~/utils/compatibility"
 import "~/app/workspace.css"
 
-const libraries = [
-  { type: "video", route: "video", icon: TbMovie },
-  { type: "music", route: "music", icon: TbMusic },
-  { type: "image", route: "image", icon: TbPhoto },
-  { type: "book", route: "books", icon: TbBook },
-] as const
-
 export const Header = (props: { flush?: boolean } = {}) => {
   const t = useT()
-  const { pathname, isShare, to } = useRouter()
+  const { pathname, isShare } = useRouter()
   const account = () =>
     t(UserMethods.is_guest(me()) ? "login.login" : "home.footer.manage")
   return (
@@ -51,46 +27,6 @@ export const Header = (props: { flush?: boolean } = {}) => {
         href={isShare() ? pathname().split("/").slice(0, 3).join("/") : "/"}
       />
       <div class="cloud-header-actions">
-        <Show
-          when={
-            !props.flush &&
-            !isShare() &&
-            (mediaEnabled() || !UserMethods.is_guest(me()))
-          }
-        >
-          <Menu placement="bottom-end">
-            <MenuTrigger
-              as={IconButton}
-              class="cloud-apps"
-              aria-label={t("home.workspace.navigation")}
-              icon={<TbApps />}
-            />
-            <MenuContent>
-              <Show when={!UserMethods.is_guest(me())}>
-                <MenuItem
-                  icon={<TbShare />}
-                  onSelect={() => to("/@manage/shares")}
-                >
-                  {t("manage.sidemenu.shares")}
-                </MenuItem>
-              </Show>
-              <For
-                each={libraries.filter(
-                  (item) => mediaEnabled() && mediaTypeEnabled(item.type),
-                )}
-              >
-                {(item) => (
-                  <MenuItem
-                    icon={<item.icon />}
-                    onSelect={() => to(`/@media/${item.route}`)}
-                  >
-                    {t(`home.media.nav_${item.type}`)}
-                  </MenuItem>
-                )}
-              </For>
-            </MenuContent>
-          </Menu>
-        </Show>
         <Show
           when={
             !props.flush &&

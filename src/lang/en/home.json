@@ -1,5 +1,6 @@
 ﻿{
   "workspace": {
+    "back_top": "Back to top",
     "file_tree": "File tree",
     "paste_destination": "Paste {{count}} item(s) into",
     "retry": "Retry",

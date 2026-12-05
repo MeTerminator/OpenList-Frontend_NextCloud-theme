@@ -1,5 +1,6 @@
+import { BackTop } from "./toolbar/BackTop"
 import { useLocation, useNavigate } from "@solidjs/router"
-import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
+import { For, createEffect, createSignal, on, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { TbFolder, TbPlus, TbX } from "solid-icons/tb"
 import { useRouter, useT } from "~/hooks"
@@ -14,6 +15,8 @@ export const FileTabs = () => {
   const url = () => location.pathname + location.search + location.hash
   let sequence = 0
   const [tabs, setTabs] = createStore([{ id: sequence, url: url() }])
+  const [closing, setClosing] = createSignal<number[]>([])
+  const liveTabs = () => tabs.filter((tab) => !closing().includes(tab.id))
   const [active, setActive] = createSignal(sequence)
   const label = (href: string) => {
     const path = trimBase(decodeURIComponent(href.split(/[?#]/)[0]))
@@ -27,26 +30,66 @@ export const FileTabs = () => {
   const activate = (tab: { id: number; url: string }) => {
     setActive(tab.id)
     if (tab.url !== url()) navigate(tab.url)
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`file-tab-${tab.id}`)
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
-    )
+    requestAnimationFrame(() => reveal(tab.id))
   }
+  const reveal = (id: number) =>
+    document
+      .getElementById(`file-tab-${id}`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
   const add = (href: string) => {
     const tab = { id: ++sequence, url: href }
     setTabs(tabs.length, tab)
     activate(tab)
   }
-  const openFolder = (path: string) => add(joinBase(encodePath(path)))
+  const openFolder = ({ path, reuse }: { path: string; reuse?: boolean }) => {
+    if (reuse) {
+      const matches = liveTabs().filter(
+        (tab) =>
+          trimBase(decodeURIComponent(tab.url.split(/[?#]/)[0])).replace(
+            /\/$/,
+            "",
+          ) === path.replace(/\/$/, ""),
+      )
+      const existing = matches.find((tab) => tab.id === active()) ?? matches[0]
+      if (existing) return activate(existing)
+    }
+    add(joinBase(encodePath(path)))
+  }
   bus.on("open-file-tab", openFolder)
   onCleanup(() => bus.off("open-file-tab", openFolder))
   const close = (id: number) => {
-    if (tabs.length === 1) return
-    const i = tabs.findIndex((tab) => tab.id === id)
-    if (active() === id) activate(tabs[i + 1] ?? tabs[i - 1])
-    setTabs(tabs.filter((tab) => tab.id !== id))
-    document.getElementById(`file-tab-${active()}`)?.focus()
+    const open = liveTabs()
+    const index = open.findIndex((tab) => tab.id === id)
+    if (index < 0 || open.length === 1) return
+    const element = document
+      .getElementById(`file-tab-${id}`)
+      ?.closest<HTMLElement>(".file-tab-track")
+    const width = element?.getBoundingClientRect().width ?? 0
+    setClosing((ids) => [...ids, id])
+    if (active() === id) activate(open[index + 1] ?? open[index - 1])
+    document
+      .getElementById(`file-tab-${active()}`)
+      ?.focus({ preventScroll: true })
+    const remove = () => {
+      setTabs(tabs.filter((tab) => tab.id !== id))
+      setClosing((ids) => ids.filter((closingId) => closingId !== id))
+    }
+    if (
+      !element ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      remove()
+      return
+    }
+    const animation = element.animate(
+      [{ width: `${width}px` }, { width: "0px" }],
+      {
+        duration: 180,
+        easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
+        fill: "forwards",
+      },
+    )
+    void animation.finished.then(remove, remove)
   }
   return (
     <div class="file-tabs">
@@ -56,48 +99,71 @@ export const FileTabs = () => {
         class="file-tab-list"
       >
         <For each={tabs}>
-          {(tab, index) => (
-            <div class="file-tab" classList={{ active: active() === tab.id }}>
-              <button
-                role="tab"
-                id={`file-tab-${tab.id}`}
-                aria-controls="file-workspace-panel"
-                aria-selected={active() === tab.id}
-                tabIndex={active() === tab.id ? 0 : -1}
-                title={decodeURIComponent(tab.url.split(/[?#]/)[0])}
-                onClick={() => activate(tab)}
-                onKeyDown={(e) => {
-                  const next = {
-                    ArrowRight: (index() + 1) % tabs.length,
-                    ArrowLeft: (index() + tabs.length - 1) % tabs.length,
-                    Home: 0,
-                    End: tabs.length - 1,
-                  }[e.key]
-                  if (e.key === "Delete") {
-                    e.preventDefault()
-                    close(tab.id)
-                    return
-                  }
-                  if (next === undefined) return
-                  e.preventDefault()
-                  activate(tabs[next])
-                  document.getElementById(`file-tab-${active()}`)?.focus()
-                }}
-              >
-                <TbFolder />
-                <span>{label(tab.url)}</span>
-              </button>
-              <Show when={tabs.length > 1}>
-                <button
-                  class="file-tab-close"
-                  aria-label={
-                    t("home.workspace.close_tab") + " · " + label(tab.url)
-                  }
-                  onClick={() => close(tab.id)}
+          {(tab) => (
+            <div
+              class="file-tab-track"
+              classList={{
+                entering: tab.id > 0,
+                closing: closing().includes(tab.id),
+              }}
+              inert={closing().includes(tab.id)}
+              onAnimationEnd={() => {
+                if (active() === tab.id) reveal(tab.id)
+              }}
+            >
+              <div class="file-tab-clip">
+                <div
+                  class="file-tab"
+                  classList={{ active: active() === tab.id }}
                 >
-                  <TbX />
-                </button>
-              </Show>
+                  <button
+                    role="tab"
+                    id={`file-tab-${tab.id}`}
+                    aria-controls="file-workspace-panel"
+                    aria-selected={active() === tab.id}
+                    tabIndex={active() === tab.id ? 0 : -1}
+                    title={decodeURIComponent(tab.url.split(/[?#]/)[0])}
+                    onClick={() => activate(tab)}
+                    onKeyDown={(e) => {
+                      const open = liveTabs()
+                      const index = open.findIndex((item) => item.id === tab.id)
+                      const next = {
+                        ArrowRight: (index + 1) % open.length,
+                        ArrowLeft: (index + open.length - 1) % open.length,
+                        Home: 0,
+                        End: open.length - 1,
+                      }[e.key]
+                      if (e.key === "Delete") {
+                        e.preventDefault()
+                        close(tab.id)
+                        return
+                      }
+                      if (next === undefined) return
+                      e.preventDefault()
+                      activate(open[next])
+                      document.getElementById(`file-tab-${active()}`)?.focus()
+                    }}
+                  >
+                    <TbFolder />
+                    <span>{label(tab.url)}</span>
+                  </button>
+                  <button
+                    class="file-tab-close"
+                    style={{
+                      visibility:
+                        liveTabs().length > 1 || closing().includes(tab.id)
+                          ? "visible"
+                          : "hidden",
+                    }}
+                    aria-label={
+                      t("home.workspace.close_tab") + " · " + label(tab.url)
+                    }
+                    onClick={() => close(tab.id)}
+                  >
+                    <TbX />
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </For>
@@ -106,10 +172,11 @@ export const FileTabs = () => {
         class="file-tab-add"
         aria-label={t("home.workspace.new_tab")}
         title={t("home.workspace.new_tab")}
-        onClick={() => openFolder(root)}
+        onClick={() => openFolder({ path: root })}
       >
         <TbPlus />
       </button>
+      <BackTop />
     </div>
   )
 }

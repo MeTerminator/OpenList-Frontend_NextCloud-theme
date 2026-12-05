@@ -1,4 +1,5 @@
-﻿import {
+import { TbInfoCircle, TbMapPin, TbLayoutGrid } from "solid-icons/tb"
+import {
   createResource,
   createSignal,
   Show,
@@ -135,14 +136,18 @@ const ImageViewer = (props: {
             }}
             title={t("media.image.info")}
           >
-            ℹ
+            <TbInfoCircle class="ui-glyph" aria-hidden="true" />
           </button>
           <button
             onClick={toggleFullscreen}
             style={viewerBtnStyle}
             title={t("media.image.fullscreen")}
           >
-            {isFullscreen() ? "⊡" : "⊞"}
+            {isFullscreen() ? (
+              "⊡"
+            ) : (
+              <TbLayoutGrid class="ui-glyph" aria-hidden="true" />
+            )}
           </button>
           <button
             onClick={() => setScale((s) => Math.min(s + 0.25, 4))}
@@ -368,7 +373,8 @@ const ImageViewer = (props: {
                           "font-size": "12px",
                         }}
                       >
-                        📍 {data().latitude!.toFixed(5)},{" "}
+                        <TbMapPin class="ui-glyph" aria-hidden="true" />{" "}
+                        {data().latitude!.toFixed(5)},{" "}
                         {data().longitude!.toFixed(5)} ·{" "}
                         {t("media.image.exif_open_map")}
                       </a>

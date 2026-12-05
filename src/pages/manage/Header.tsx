@@ -49,7 +49,7 @@ const Header = () => {
       flexShrink={0}
     >
       <Flex alignItems="center" justifyContent="space-between" h="$full">
-        <HStack spacing="$2">
+        <HStack class="manage-header-identity" spacing="$2">
           <IconButton
             aria-label="menu"
             icon={<TiThMenu />}

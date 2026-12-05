@@ -8,7 +8,8 @@ import {
 import { Link } from "@solidjs/router"
 import { createMemo, For, Show } from "solid-js"
 import { usePath, useRouter, useT } from "~/hooks"
-import { getSetting, local } from "~/store"
+import { TbHome, TbShare } from "solid-icons/tb"
+import { local } from "~/store"
 import { encodePath, hoverColor, joinBase } from "~/utils"
 
 export const Nav = () => {
@@ -46,9 +47,9 @@ export const Nav = () => {
           const href = encodePath(path)
           let text = () => name
           if (!isShare() && text() === "") {
-            text = () => getSetting("home_icon") + t("manage.sidemenu.home")
+            text = () => t("manage.sidemenu.home")
           } else if (isShare() && i() === 0) {
-            text = () => getSetting("share_icon") + t("manage.sidemenu.shares")
+            text = () => t("manage.sidemenu.shares")
           }
           return (
             <BreadcrumbItem class="nav-item">
@@ -70,6 +71,13 @@ export const Nav = () => {
                   if (!isLast()) setPathAs(path)
                 }}
               >
+                <Show when={i() === 0}>
+                  {isShare() ? (
+                    <TbShare aria-hidden="true" />
+                  ) : (
+                    <TbHome aria-hidden="true" />
+                  )}{" "}
+                </Show>
                 {text()}
               </BreadcrumbLink>
               <Show when={!isLast()}>

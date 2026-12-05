@@ -1,20 +1,30 @@
-import { Menu, Item, Submenu } from "solid-contextmenu"
+import { isTocVisible, setTocDisabled } from "~/components"
+import { TbList, TbChevronRight, TbDots, TbSettings } from "solid-icons/tb"
+import { useFileActionTarget } from "~/hooks/useFileActionTarget"
+import { Menu, Item, Submenu, useContextMenu } from "solid-contextmenu"
 import { useCopyLink, useDownload, useLink, useRouter, useT } from "~/hooks"
 import "solid-contextmenu/dist/style.css"
-import { HStack, Icon, Text, useColorMode, Image } from "@hope-ui/solid"
-import { operations } from "../toolbar/operations"
-import { createMemo, For, Show } from "solid-js"
-import { bus, convertURL, notify, pathJoin, torrentParse } from "~/utils"
-import { ObjType, UserMethods } from "~/types"
 import {
-  getSettingBool,
-  haveSelected,
-  me,
-  objStore,
-  oneChecked,
-  selectedObjs,
-  userCan,
-} from "~/store"
+  HStack,
+  Icon,
+  Text,
+  useColorMode,
+  Image,
+  IconButton,
+} from "@hope-ui/solid"
+import { operations } from "../toolbar/operations"
+import { createMemo, createResource, For, Show } from "solid-js"
+import {
+  encodePath,
+  fsList,
+  bus,
+  convertURL,
+  notify,
+  pathJoin,
+  torrentParse,
+} from "~/utils"
+import { ObjType, UserMethods } from "~/types"
+import { getSettingBool, password, me, objStore, State, userCan } from "~/store"
 import { players } from "../previews/video_box"
 import { getPreviews } from "../previews"
 import { BsPlayCircleFill } from "solid-icons/bs"
@@ -41,7 +51,40 @@ const ItemContent = (props: { name: string }) => {
   )
 }
 
+export function PreviewActions() {
+  const t = useT()
+  const { show } = useContextMenu({ id: 1 })
+  return (
+    <IconButton
+      class="toolbar-toggle"
+      aria-label={t("home.toolbar.more")}
+      title={t("home.toolbar.more")}
+      aria-haspopup="menu"
+      icon={<TbDots size={22} />}
+      onClick={(event: MouseEvent) => {
+        const rect = (
+          event.currentTarget as HTMLElement
+        ).getBoundingClientRect()
+        show(
+          new MouseEvent("click", {
+            clientX: rect.right,
+            clientY: rect.bottom,
+          }),
+          { props: objStore.obj },
+        )
+      }}
+    />
+  )
+}
+
 export const ContextMenu = () => {
+  const { directory, items: selectedObjs } = useFileActionTarget()
+  const haveSelected = () => selectedObjs().length > 0
+  const oneChecked = () => selectedObjs().length === 1
+  const writable = () =>
+    objStore.state === State.File
+      ? permissions()?.path === directory() && !!permissions()?.write
+      : objStore.write
   const t = useT()
   const { colorMode } = useColorMode()
   const { copySelectedRawLink, copySelectedPreviewPage } = useCopyLink()
@@ -52,6 +95,13 @@ export const ContextMenu = () => {
   }
   const { rawLink } = useLink()
   const { isShare, pathname, pushHref, to } = useRouter()
+  const [permissions] = createResource(
+    () => objStore.state === State.File && !isShare() && directory(),
+    async (path) => {
+      const response = await fsList(path, password(), 1, 1)
+      return { path, write: response.code === 200 && response.data.write }
+    },
+  )
   const openWithPreviews = createMemo(() => {
     const objs = selectedObjs()
     if (objs.length !== 1) return []
@@ -72,18 +122,25 @@ export const ContextMenu = () => {
         onClick={() => {
           const folder = selectedObjs()[0]
           if (folder?.is_dir)
-            bus.emit("open-file-tab", pathJoin(pathname(), folder.name))
+            bus.emit("open-file-tab", {
+              path: pathJoin(pathname(), folder.name),
+            })
         }}
       >
         {t("home.workspace.open_tab")}
       </Item>
       <Show when={openWithPreviews().length > 0}>
-        <Submenu label={<ItemContent name="open_with" />}>
+        <Submenu
+          arrow={<TbChevronRight aria-hidden="true" size={16} />}
+          label={<ItemContent name="open_with" />}
+        >
           <For each={openWithPreviews()}>
             {(preview) => (
               <Item
                 onClick={({ props }) => {
-                  to(`${pushHref(props.name)}?preview=${preview.key}`)
+                  to(
+                    `${objStore.state === State.File ? encodePath(pathname()) : pushHref(props.name)}?preview=${preview.key}`,
+                  )
                 }}
               >
                 {preview.name}
@@ -95,7 +152,7 @@ export const ContextMenu = () => {
       <For each={["rename", "move", "copy", "delete"] as const}>
         {(name) => (
           <Item
-            hidden={!userCan(name) || !objStore.write || isShare()}
+            hidden={!userCan(name) || !writable() || isShare()}
             onClick={() => {
               bus.emit("tool", name)
             }}
@@ -118,7 +175,7 @@ export const ContextMenu = () => {
         onClick={() => {
           const objs = selectedObjs()
           bus.emit("generate_transfer_seed", {
-            paths: objs.map((obj) => pathJoin(pathname(), obj.name)),
+            paths: objs.map((obj) => pathJoin(directory(), obj.name)),
             hasDir: objs.some((obj) => obj.is_dir),
           })
         }}
@@ -130,7 +187,7 @@ export const ContextMenu = () => {
           return (
             isShare() ||
             !userCan("decompress") ||
-            !objStore.write ||
+            !writable() ||
             selectedObjs().some((o) => o.is_dir) ||
             selectedObjs().some((o) => !isArchive(o.name))
           )
@@ -146,7 +203,7 @@ export const ContextMenu = () => {
           return (
             isShare() ||
             !userCan("offline_download") ||
-            !objStore.write ||
+            !writable() ||
             !oneChecked() ||
             selectedObjs().some((o) => o.is_dir) ||
             !selectedObjs().every((o) =>
@@ -214,6 +271,7 @@ export const ContextMenu = () => {
           <ItemContent name="download" />
         </Item>
         <Submenu
+          arrow={<TbChevronRight aria-hidden="true" size={16} />}
           hidden={({ props }) => {
             return props.type !== ObjType.VIDEO
           }}
@@ -255,7 +313,10 @@ export const ContextMenu = () => {
         </Submenu>
       </Show>
       <Show when={!oneChecked() && haveSelected()}>
-        <Submenu label={<ItemContent name="copy_link" />}>
+        <Submenu
+          arrow={<TbChevronRight aria-hidden="true" size={16} />}
+          label={<ItemContent name="copy_link" />}
+        >
           <Item onClick={copySelectedPreviewPage}>
             {t("home.toolbar.preview_page")}
           </Item>
@@ -266,7 +327,10 @@ export const ContextMenu = () => {
             {t("home.toolbar.encode_down_link")}
           </Item>
         </Submenu>
-        <Submenu label={<ItemContent name="download" />}>
+        <Submenu
+          arrow={<TbChevronRight aria-hidden="true" size={16} />}
+          label={<ItemContent name="download" />}
+        >
           <Item onClick={batchDownloadSelected}>
             {t("home.toolbar.batch_download")}
           </Item>
@@ -284,6 +348,22 @@ export const ContextMenu = () => {
           </Show>
           <Item onClick={sendToAria2}>{t("home.toolbar.send_aria2")}</Item>
         </Submenu>
+      </Show>
+      <Show when={objStore.state === State.File && isTocVisible()}>
+        <Item onClick={() => setTocDisabled((v) => !v)}>
+          <HStack spacing="$2">
+            <TbList />
+            {t("home.toolbar.toggle_markdown_toc")}
+          </HStack>
+        </Item>
+      </Show>
+      <Show when={objStore.state === State.File}>
+        <Item onClick={() => bus.emit("tool", "local_settings")}>
+          <HStack spacing="$2">
+            <TbSettings />
+            {t("home.toolbar.local_settings")}
+          </HStack>
+        </Item>
       </Show>
     </Menu>
   )

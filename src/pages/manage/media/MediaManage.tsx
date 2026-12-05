@@ -1,3 +1,5 @@
+import { TbBooks, TbMovie, TbPhoto, TbMusic } from "solid-icons/tb"
+import type { IconTypes } from "solid-icons"
 import {
   Alert,
   AlertDescription,
@@ -116,7 +118,7 @@ const TYPE_TAG_PRESETS: { value: string; tv: boolean }[] = [
 interface MediaManagePageProps {
   mediaType: MediaType
   title: string
-  icon: string
+  icon: IconTypes
 }
 
 interface ConfirmState {
@@ -859,7 +861,9 @@ export const MediaManagePage = (props: MediaManagePageProps) => {
     >
       {/* 标题 */}
       <HStack spacing="$3" alignItems="center">
-        <Text fontSize="$2xl">{props.icon}</Text>
+        <Text fontSize="$2xl">
+          <props.icon class="ui-glyph" aria-hidden="true" />
+        </Text>
         <VStack alignItems="flex-start" spacing="2px">
           <Heading size="lg">{props.title}</Heading>
           <Text fontSize="$sm" color="$neutral11">
@@ -1385,7 +1389,12 @@ export const MediaManagePage = (props: MediaManagePageProps) => {
                                   alignItems="center"
                                   justifyContent="center"
                                 >
-                                  <Text fontSize="$xl">{props.icon}</Text>
+                                  <Text fontSize="$xl">
+                                    <props.icon
+                                      class="ui-glyph"
+                                      aria-hidden="true"
+                                    />
+                                  </Text>
                                 </Box>
                               }
                             >
@@ -2278,7 +2287,7 @@ export const VideoManage = () => {
     <MediaManagePage
       mediaType="video"
       title={t("media.admin.title_video")}
-      icon="🎬"
+      icon={TbMovie}
     />
   )
 }
@@ -2289,7 +2298,7 @@ export const MusicManage = () => {
     <MediaManagePage
       mediaType="music"
       title={t("media.admin.title_music")}
-      icon="🎵"
+      icon={TbMusic}
     />
   )
 }
@@ -2300,7 +2309,7 @@ export const ImageManage = () => {
     <MediaManagePage
       mediaType="image"
       title={t("media.admin.title_image")}
-      icon="🖼️"
+      icon={TbPhoto}
     />
   )
 }
@@ -2311,7 +2320,7 @@ export const BookManage = () => {
     <MediaManagePage
       mediaType="book"
       title={t("media.admin.title_book")}
-      icon="📚"
+      icon={TbBooks}
     />
   )
 }

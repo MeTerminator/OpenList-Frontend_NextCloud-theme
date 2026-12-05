@@ -1,3 +1,5 @@
+import { Dynamic } from "solid-js/web"
+import { TbCircleCheck, TbCircleX, TbInfoCircle } from "solid-icons/tb"
 import {
   HStack,
   Button,
@@ -36,22 +38,22 @@ interface Data {
 type LogType = "success" | "error" | "info"
 const LogMap = {
   success: {
-    icon: "✅",
+    icon: TbCircleCheck,
     color: "$success9",
   },
   error: {
-    icon: "❌",
+    icon: TbCircleX,
     color: "$danger9",
   },
   info: {
-    icon: "ℹ️",
+    icon: TbInfoCircle,
     color: "$info9",
   },
 }
 const Log = (props: { msg: string; type: LogType }) => {
   return (
     <HStack w="$full" spacing="$1">
-      <Text>{LogMap[props.type].icon}</Text>
+      <Dynamic component={LogMap[props.type].icon} aria-hidden="true" />
       <Text color={LogMap[props.type].color}>{props.msg}</Text>
     </HStack>
   )

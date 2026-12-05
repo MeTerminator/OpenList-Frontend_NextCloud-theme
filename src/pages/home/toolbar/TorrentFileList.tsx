@@ -1,3 +1,9 @@
+import {
+  TbFileText,
+  TbFolder,
+  TbPlayerPlay,
+  TbChevronDown,
+} from "solid-icons/tb"
 import { Box, Checkbox, HStack, Text, VStack, Button } from "@hope-ui/solid"
 import { createSignal, For, Show, createMemo } from "solid-js"
 import { TorrentFile } from "~/types"
@@ -237,7 +243,11 @@ function TreeNodeItem(props: {
             color="$neutral10"
             flexShrink={0}
           >
-            {expanded() ? "▼" : "▶"}
+            {expanded() ? (
+              <TbChevronDown class="ui-glyph" aria-hidden="true" />
+            ) : (
+              <TbPlayerPlay class="ui-glyph" aria-hidden="true" />
+            )}
           </Box>
         </Show>
         <Show when={!props.node.isDir}>
@@ -260,7 +270,11 @@ function TreeNodeItem(props: {
 
         {/* 图标 */}
         <Text fontSize="$sm" flexShrink={0}>
-          {props.node.isDir ? "📁" : "📄"}
+          {props.node.isDir ? (
+            <TbFolder class="ui-glyph" aria-hidden="true" />
+          ) : (
+            <TbFileText class="ui-glyph" aria-hidden="true" />
+          )}
         </Text>
 
         {/* 文件名 */}

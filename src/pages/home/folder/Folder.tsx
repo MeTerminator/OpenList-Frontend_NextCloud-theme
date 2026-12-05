@@ -10,7 +10,6 @@ import {
 } from "solid-js"
 import { TbFolder } from "solid-icons/tb"
 import { layout } from "~/store"
-import { ContextMenu } from "./context-menu"
 import { Pager } from "./Pager"
 import { useLink, useT } from "~/hooks"
 import { objStore, local } from "~/store"
@@ -97,7 +96,6 @@ const Folder = () => {
       </Show>
       <Pager />
       <Search />
-      <ContextMenu />
     </>
   )
 }

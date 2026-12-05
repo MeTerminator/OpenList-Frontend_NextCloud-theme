@@ -102,7 +102,33 @@ export function useSelectWithMouse() {
 
   const { show } = useContextMenu({ id: 1 })
 
+  const captureSelectionClick = (event: MouseEvent) => {
+    if (
+      checkboxOpen() ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.button !== 0
+    )
+      return
+    const target = event.target as Element
+    if (target.closest("button, label, input")) return
+    const item = target.closest<HTMLElement>(".viselect-item[data-index]")
+    if (!item) return
+    event.preventDefault()
+    event.stopPropagation()
+    selectIndex(Number(item.dataset.index), true, true)
+    toggleCheckbox()
+    return true
+  }
+
   const captureContentMenu = (e: MouseEvent) => {
+    // macOS sends contextmenu for Control + primary click.
+    if (e.ctrlKey && e.button === 0) {
+      if (!captureSelectionClick(e)) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+      return
+    }
     e.preventDefault()
 
     if (haveSelected() && !oneChecked()) {
@@ -125,6 +151,7 @@ export function useSelectWithMouse() {
     toggleWithClick,
     restoreSelectionCache,
     registerSelectContainer,
+    captureSelectionClick,
     captureContentMenu,
   }
 }

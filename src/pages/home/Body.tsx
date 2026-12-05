@@ -12,12 +12,12 @@ import { checkboxOpen, toggleCheckbox, objStore, State, userCan } from "~/store"
 import { FileGlyph } from "./folder/FileGlyph"
 import { bus, encodePath, pathDir, getFileSize } from "~/utils"
 import { Layout } from "./header/layout"
+import { PreviewActions, ContextMenu } from "./folder/context-menu"
 import { Right } from "./toolbar/Right"
 import { Nav } from "./Nav"
 import { Obj } from "./Obj"
 import { Readme } from "./Readme"
 import { FileClipboard } from "./FileClipboard"
-import { Footer } from "./Footer"
 
 export const Body = () => {
   const t = useT()
@@ -131,18 +131,20 @@ export const Body = () => {
             </button>
             <Layout />
           </Show>
-          <Right />
+          <Show when={objStore.state === State.File} fallback={<Right />}>
+            <PreviewActions />
+          </Show>
         </div>
       </div>
       <Show when={!isShare()}>
         <FileClipboard />
       </Show>
       <Obj />
+      <ContextMenu />
       <Readme
         files={["readme.md", "footer.md", "bottom.md"]}
         fromMeta="readme"
       />
-      <Footer />
     </main>
   )
 }

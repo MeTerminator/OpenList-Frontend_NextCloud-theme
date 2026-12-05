@@ -1,4 +1,5 @@
-import { objStore, selectedObjs, State, me } from "~/store"
+import { objStore, State, me } from "~/store"
+import { fileActionItems } from "./useFileActionTarget"
 import { Obj, ArchiveObj } from "~/types"
 import {
   base_path,
@@ -100,14 +101,14 @@ export const useLink = () => {
 export const useSelectedLink = () => {
   const { previewPage, rawLink: rawUrl } = useLink()
   const rawLinks = (encodeAll?: boolean) => {
-    return selectedObjs()
+    return fileActionItems()
       .filter((obj) => !obj.is_dir)
       .map((obj) => rawUrl(obj, encodeAll))
   }
   return {
     rawLinks: rawLinks,
     previewPagesText: () => {
-      return selectedObjs()
+      return fileActionItems()
         .map((obj) => previewPage(obj, true))
         .join("\n")
     },

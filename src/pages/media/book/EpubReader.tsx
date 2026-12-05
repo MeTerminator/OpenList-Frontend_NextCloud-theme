@@ -1,3 +1,4 @@
+import { TbList } from "solid-icons/tb"
 import {
   For,
   Show,
@@ -352,7 +353,7 @@ export const EpubReader = (props: {
           style={readerBtnStyle}
           title={t("media.book.toc")}
         >
-          ☰ {t("media.book.toc")}
+          <TbList class="ui-glyph" aria-hidden="true" /> {t("media.book.toc")}
         </button>
         <button
           onClick={() => setShowAnnotations(!showAnnotations())}

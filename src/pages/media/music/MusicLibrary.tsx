@@ -1,3 +1,4 @@
+import { TbFolders, TbFolder, TbHourglass, TbStarFilled } from "solid-icons/tb"
 import { resolveMediaCover } from "~/utils/media_cover"
 import { accentGradient } from "~/utils/accent"
 import {
@@ -863,7 +864,8 @@ const MusicLibrary = () => {
                     cursor: "pointer",
                   }}
                 >
-                  📂 {t("media.browser.all_folders")}
+                  <TbFolders class="ui-glyph" aria-hidden="true" />{" "}
+                  {t("media.browser.all_folders")}
                 </button>
                 <For each={foldersData() ?? []}>
                   {(folder) => (
@@ -896,7 +898,8 @@ const MusicLibrary = () => {
                       }}
                       title={folder}
                     >
-                      📁 {folder.split("/").pop() || folder}
+                      <TbFolder class="ui-glyph" aria-hidden="true" />{" "}
+                      {folder.split("/").pop() || folder}
                     </button>
                   )}
                 </For>
@@ -918,7 +921,7 @@ const MusicLibrary = () => {
                     <div
                       style={{ "font-size": "32px", "margin-bottom": "12px" }}
                     >
-                      ⏳
+                      <TbHourglass class="ui-glyph" aria-hidden="true" />
                     </div>
                     <div>{t("media.music.loading")}</div>
                   </div>
@@ -1081,7 +1084,7 @@ const MusicLibrary = () => {
                     <div
                       style={{ "font-size": "32px", "margin-bottom": "12px" }}
                     >
-                      ⏳
+                      <TbHourglass class="ui-glyph" aria-hidden="true" />
                     </div>
                     <div>{t("media.music.loading")}</div>
                   </div>
@@ -1151,7 +1154,7 @@ const MusicLibrary = () => {
                     <div
                       style={{ "font-size": "32px", "margin-bottom": "12px" }}
                     >
-                      ⏳
+                      <TbHourglass class="ui-glyph" aria-hidden="true" />
                     </div>
                     <div>{t("media.music.loading")}</div>
                   </div>
@@ -1407,7 +1410,10 @@ const MusicLibrary = () => {
                                     "flex-shrink": "0",
                                   }}
                                 >
-                                  ★
+                                  <TbStarFilled
+                                    class="ui-glyph"
+                                    aria-hidden="true"
+                                  />
                                 </span>
                               </Show>
                             </div>
