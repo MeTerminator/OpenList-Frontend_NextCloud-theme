@@ -5,13 +5,15 @@ import {
   lazy,
   Match,
   on,
+  onCleanup,
   Show,
   Suspense,
   Switch,
 } from "solid-js"
 import { Error, FullLoading, LinkWithBase } from "~/components"
-import { useObjTitle, usePath, useRouter, useT } from "~/hooks"
+import { getGlobalPage, useObjTitle, usePath, useRouter, useT } from "~/hooks"
 import {
+  getHistoryKey,
   getPagination,
   objStore,
   password,
@@ -20,6 +22,7 @@ import {
   /*layout,*/ State,
   me,
 } from "~/store"
+import { workspaceScroller } from "~/utils/workspaceScroll"
 import { UserMethods } from "~/types"
 
 const Folder = lazy(() => import("./folder/Folder"))
@@ -32,7 +35,7 @@ export const Obj = () => {
   const t = useT()
   const cardBg = useColorModeValue("white", "$neutral3")
   const { pathname, searchParams, isShare, to } = useRouter()
-  const { handlePathChange, refresh } = usePath()
+  const { handleFolder, handlePathChange, refresh } = usePath()
   const pagination = getPagination()
   const page = createMemo(() => {
     return pagination.type === "pagination"
@@ -41,18 +44,68 @@ export const Obj = () => {
   })
   let lastPathname: string
   let lastPage: number | undefined
+  const directoryViews = new Map<
+    string,
+    { scrollTop: number; loadedPage: number }
+  >()
+  let routeVersion = 0
+  onCleanup(() => {
+    routeVersion++
+  })
   createEffect(
     on([pathname, page], async ([pathname, page]) => {
       if (searchParams["pwd"]) {
         setPassword(searchParams["pwd"])
       }
+      const version = ++routeVersion
+      const panel = workspaceScroller()
+      const parent = pathname.replace(/\/$/, "")
+      const returningUp =
+        lastPathname?.startsWith(parent + "/") && lastPathname !== pathname
+      const savedView = returningUp
+        ? directoryViews.get(getHistoryKey(pathname, page))
+        : undefined
       if (lastPathname) {
+        if (
+          !objStore.err &&
+          [State.Folder, State.FetchingMore].includes(objStore.state)
+        ) {
+          directoryViews.set(getHistoryKey(lastPathname, lastPage), {
+            scrollTop: panel.scrollTop,
+            loadedPage: getGlobalPage(),
+          })
+        }
         recordHistory(lastPathname, lastPage)
       }
       lastPathname = pathname
       lastPage = page
       useObjTitle()
       await handlePathChange(pathname, page)
+      if (!savedView || version !== routeVersion) return
+      if (
+        pagination.type === "load_more" ||
+        pagination.type === "auto_load_more"
+      ) {
+        while (
+          version === routeVersion &&
+          objStore.state === State.Folder &&
+          !objStore.err &&
+          getGlobalPage() < savedView.loadedPage &&
+          objStore.objs.length < objStore.total
+        ) {
+          const loaded = getGlobalPage()
+          await handleFolder(pathname, loaded + 1, undefined, true)
+          if (getGlobalPage() <= loaded) break
+        }
+      }
+      requestAnimationFrame(() => {
+        if (
+          version === routeVersion &&
+          !objStore.err &&
+          objStore.state === State.Folder
+        )
+          panel.scrollTop = savedView.scrollTop
+      })
     }),
   )
 

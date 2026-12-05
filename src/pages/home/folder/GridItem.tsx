@@ -1,7 +1,7 @@
 import { Center, VStack, Text } from "@hope-ui/solid"
 import { Motion } from "solid-motionone"
 import { useContextMenu } from "solid-contextmenu"
-import { batch, Show } from "solid-js"
+import { batch, createMemo, Show } from "solid-js"
 import { CenterLoading, LinkWithPush, ImageWithError } from "~/components"
 import { usePath, useRouter, useUtil } from "~/hooks"
 import { checkboxOpen, local, selectIndex } from "~/store"
@@ -15,6 +15,14 @@ export const GridItem = (props: { obj: StoreObj; index: number }) => {
   if (isHide(props.obj)) {
     return null
   }
+  const nameParts = createMemo(() => {
+    const name = props.obj.name
+    const dot = name.lastIndexOf(".")
+    if (props.obj.is_dir || dot <= 0 || dot === name.length - 1) {
+      return { basename: name, extension: "" }
+    }
+    return { basename: name.slice(0, dot), extension: name.slice(dot) }
+  })
   const { setPathAs } = usePath()
   const objIcon = (
     <FileGlyph
@@ -128,17 +136,16 @@ export const GridItem = (props: { obj: StoreObj; index: number }) => {
           </Show>
         </Center>
         <Text
-          css={{
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
-          }}
+          class="grid-filename"
           w="$full"
-          overflow="hidden"
-          textAlign="center"
           fontSize="$sm"
           title={props.obj.name}
+          dir="auto"
         >
-          {props.obj.name}
+          <span class="grid-filename-base">{nameParts().basename}</span>
+          <Show when={nameParts().extension}>
+            <span class="grid-filename-ext">{nameParts().extension}</span>
+          </Show>
         </Text>
       </VStack>
     </Motion.div>

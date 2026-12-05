@@ -1172,3 +1172,19 @@ body
     padding-inline-start: 8px;
   }
 }
+
+.grid-filename {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.grid-filename-base {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.grid-filename-ext {
+  flex: none;
+  color: var(--muted);
+}

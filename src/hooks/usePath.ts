@@ -124,6 +124,7 @@ export const usePath = () => {
   const handleObj = async (path: string, index?: number) => {
     shouldKeepState() || ObjStore.setState(State.FetchingObj)
     const resp = await getObj(path)
+    let folderRequest: Promise<void> | undefined
     handleRespWithoutNotify(
       resp,
       (data) => {
@@ -131,7 +132,7 @@ export const usePath = () => {
         ObjStore.setProvider(data.provider)
         if (data.is_dir) {
           setPathAs(path)
-          handleFolder(path, index)
+          folderRequest = handleFolder(path, index)
         } else {
           ObjStore.setReadme(data.readme)
           ObjStore.setHeader(data.header)
@@ -142,6 +143,7 @@ export const usePath = () => {
       },
       handleErr,
     )
+    await folderRequest
   }
 
   // change enter a folder or turn page or load more
