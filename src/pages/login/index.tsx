@@ -1,17 +1,12 @@
+import { Button, Checkbox, useColorModeValue } from "@hope-ui/solid"
 import {
-  Image,
-  Center,
-  Flex,
-  Heading,
-  Text,
-  Input,
-  Button,
-  useColorModeValue,
-  HStack,
-  VStack,
-  Checkbox,
-  Icon,
-} from "@hope-ui/solid"
+  TbArrowRight,
+  TbCloud,
+  TbEye,
+  TbEyeOff,
+  TbFingerprint,
+} from "solid-icons/tb"
+import "./login.css"
 import { createMemo, createSignal, Show, onMount, onCleanup } from "solid-js"
 import { SwitchColorMode, SwitchLanguageWhite } from "~/components"
 import { useFetch, useLoading, useT, useTitle, useRouter } from "~/hooks"
@@ -25,11 +20,9 @@ import {
   hashPwd,
 } from "~/utils"
 import { PResp, Resp } from "~/types"
-import LoginBg from "./LoginBg"
 import { createStorageSignal } from "@solid-primitives/storage"
 import { getSetting, getSettingBool } from "~/store"
 import { SSOLogin } from "./SSOLogin"
-import { IoFingerPrint } from "solid-icons/io"
 const supported = () =>
   !!globalThis.PublicKeyCredential?.parseRequestOptionsFromJSON
 
@@ -41,7 +34,8 @@ const Login = () => {
     return `${t("login.login_to")} ${getSetting("site_title")}`
   })
   useTitle(title)
-  const bgColor = useColorModeValue("white", "$neutral1")
+  const [showPassword, setShowPassword] = createSignal(false)
+  const [failedLogo, setFailedLogo] = createSignal<string>()
   const [username, setUsername] = createSignal(
     localStorage.getItem("username") || "",
   )
@@ -100,7 +94,7 @@ const Login = () => {
   const { searchParams, to } = useRouter()
   const isAuthnConditionalAvailable = async (): Promise<boolean> => {
     if (
-      PublicKeyCredential &&
+      globalThis.PublicKeyCredential &&
       "isConditionalMediationAvailable" in PublicKeyCredential
     ) {
       return await PublicKeyCredential.isConditionalMediationAvailable()
@@ -227,153 +221,172 @@ const Login = () => {
   }
 
   return (
-    <Center zIndex="$docked" w="$full" h="100vh">
-      <VStack
-        bgColor={bgColor()}
-        rounded="$xl"
-        p="24px"
-        w={{
-          "@initial": "90%",
-          "@sm": "364px",
-        }}
-        spacing="$4"
-      >
-        <Flex alignItems="center" justifyContent="space-around">
-          <Image mr="$2" boxSize="$12" src={logo()} />
-          <Heading color="$info9" fontSize="$2xl">
-            {title()}
-          </Heading>
-        </Flex>
-        <Show
-          when={!needOpt()}
-          fallback={
-            <Input
-              id="totp"
-              name="otp"
-              placeholder={t("login.otp-tips")}
-              value={opt()}
-              onInput={(e) => {
-                const code = e.currentTarget.value
-                setOpt(code)
-                if (/^\d{6}$/.test(code)) {
-                  void Login()
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  Login()
-                }
-              }}
-            />
-          }
-        >
-          <Input
-            name="username"
-            placeholder={t("login.username-tips")}
-            value={username()}
-            onInput={(e) => setUsername(e.currentTarget.value)}
-          />
-          <Show when={!useauthn()}>
-            <Input
-              name="password"
-              placeholder={t("login.password-tips")}
-              type="password"
-              value={password()}
-              onInput={(e) => setPassword(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  Login()
-                }
-              }}
-            />
+    <main class="login-page">
+      <div class="login-art" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div class="login-stack">
+        <div class="login-brand" aria-hidden="true">
+          <Show when={logo() && logo() !== failedLogo()} fallback={<TbCloud />}>
+            <img src={logo()} alt="" onError={() => setFailedLogo(logo())} />
           </Show>
-          <Flex
-            px="$1"
-            w="$full"
-            fontSize="$sm"
-            color="$neutral10"
-            justifyContent="space-between"
-            alignItems="center"
+        </div>
+        <section class="login-card" aria-labelledby="login-heading">
+          <h1 id="login-heading">{title()}</h1>
+          <form
+            class="login-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void Login()
+            }}
           >
-            <Checkbox
-              checked={remember() === "true"}
-              onChange={() =>
-                setRemember(remember() === "true" ? "false" : "true")
+            <Show
+              when={!needOpt()}
+              fallback={
+                <label class="login-field">
+                  <input
+                    id="totp"
+                    name="otp"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    placeholder=" "
+                    value={opt()}
+                    onInput={(e) => {
+                      const code = e.currentTarget.value
+                      setOpt(code)
+                      if (/^\d{6}$/.test(code)) void Login()
+                    }}
+                  />
+                  <span>{t("login.otp-tips")}</span>
+                </label>
               }
             >
-              {t("login.remember")}
-            </Checkbox>
-            <Text as="a" target="_blank" href={t("login.forget_url")}>
-              {t("login.forget")}
-            </Text>
-          </Flex>
-        </Show>
-        <HStack w="$full" spacing="$2">
-          <Show when={!useauthn()}>
+              <label class="login-field">
+                <input
+                  name="username"
+                  autofocus
+                  autocomplete={
+                    AuthnSignEnabled ? "username webauthn" : "username"
+                  }
+                  placeholder=" "
+                  value={username()}
+                  onInput={(e) => setUsername(e.currentTarget.value)}
+                />
+                <span>{t("login.username-tips")}</span>
+              </label>
+              <Show when={!useauthn()}>
+                <div class="login-password">
+                  <label class="login-field">
+                    <input
+                      name="password"
+                      autocomplete="current-password"
+                      type={showPassword() ? "text" : "password"}
+                      placeholder=" "
+                      value={password()}
+                      onInput={(e) => setPassword(e.currentTarget.value)}
+                    />
+                    <span>{t("login.password-tips")}</span>
+                  </label>
+                  <button
+                    type="button"
+                    class="login-icon"
+                    aria-label={t("home.workspace.show_password")}
+                    aria-pressed={showPassword()}
+                    onClick={() => setShowPassword(!showPassword())}
+                  >
+                    {showPassword() ? <TbEyeOff /> : <TbEye />}
+                  </button>
+                </div>
+              </Show>
+              <Checkbox
+                checked={remember() === "true"}
+                onChange={(e) => setRemember(String(e.currentTarget.checked))}
+              >
+                {t("login.remember")}
+              </Checkbox>
+              <Show when={ldapLoginEnabled}>
+                <Checkbox
+                  checked={useLdap()}
+                  onChange={(e) => setUseLdap(e.currentTarget.checked)}
+                >
+                  {ldapLoginTips}
+                </Checkbox>
+              </Show>
+            </Show>
             <Button
-              colorScheme="primary"
-              w="$full"
-              onClick={() => {
-                if (needOpt()) {
-                  setOpt("")
-                } else {
-                  setUsername("")
-                  setPassword("")
-                }
-              }}
+              type="submit"
+              class="login-submit"
+              loading={loading()}
+              leftIcon={
+                <Show when={useauthn()} fallback={<TbArrowRight />}>
+                  <TbFingerprint />
+                </Show>
+              }
             >
-              {t("login.clear")}
+              {t("login.login")}
             </Button>
-          </Show>
-          <Button w="$full" loading={loading()} onClick={Login}>
-            {t("login.login")}
-          </Button>
-        </HStack>
-        <Show when={ldapLoginEnabled}>
-          <Checkbox
-            w="$full"
-            checked={useLdap() === true}
-            onChange={() => setUseLdap(!useLdap())}
-          >
-            {ldapLoginTips}
-          </Checkbox>
-        </Show>
-        <Button
-          w="$full"
-          colorScheme="accent"
-          onClick={() => {
-            changeToken()
-            to(
-              decodeURIComponent(searchParams.redirect || base_path || "/"),
-              true,
-            )
-          }}
+            <Show when={!needOpt() && AuthnSignEnabled}>
+              <button
+                class="login-secondary"
+                type="button"
+                aria-pressed={useauthn()}
+                onClick={AuthnSwitch}
+              >
+                {t(
+                  useauthn()
+                    ? "home.workspace.password_login"
+                    : "home.workspace.device_login",
+                )}
+              </button>
+            </Show>
+            <div class="login-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  if (needOpt()) setOpt("")
+                  else {
+                    setUsername("")
+                    setPassword("")
+                  }
+                }}
+              >
+                {t("login.clear")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  changeToken()
+                  to(
+                    decodeURIComponent(
+                      searchParams.redirect || base_path || "/",
+                    ),
+                    true,
+                  )
+                }}
+              >
+                {t("login.use_guest")}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <footer class="login-footer">
+        <a
+          href="https://github.com/OpenListTeam/OpenList"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          {t("login.use_guest")}
-        </Button>
-        <Flex
-          mt="$2"
-          justifyContent="space-evenly"
-          alignItems="center"
-          color="$neutral10"
-          w="$full"
-        >
-          <SwitchLanguageWhite />
-          <SwitchColorMode />
-          <SSOLogin />
-          <Show when={AuthnSignEnabled}>
-            <Icon
-              cursor="pointer"
-              boxSize="$8"
-              as={IoFingerPrint}
-              p="$0_5"
-              onclick={AuthnSwitch}
-            />
-          </Show>
-        </Flex>
-      </VStack>
-      <LoginBg />
-    </Center>
+          {t("home.footer.powered_by")}
+        </a>
+        <SwitchLanguageWhite />
+        <SwitchColorMode />
+        <SSOLogin />
+      </footer>
+    </main>
   )
 }
 

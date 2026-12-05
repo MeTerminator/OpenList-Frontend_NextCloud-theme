@@ -1,5 +1,8 @@
 {
   "zh-CN": {
+    "device_login": "使用设备登录",
+    "password_login": "使用密码登录",
+    "show_password": "显示密码",
     "back_top": "返回顶部",
     "file_tree": "文件树",
     "paste_file_list": "文件清单",
@@ -23,6 +26,9 @@
     "clear_clipboard": "清空剪贴板"
   },
   "zh-TW": {
+    "device_login": "使用裝置登入",
+    "password_login": "使用密碼登入",
+    "show_password": "顯示密碼",
     "back_top": "回到頂端",
     "file_tree": "檔案樹",
     "paste_file_list": "檔案清單",

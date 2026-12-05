@@ -1,5 +1,8 @@
 ﻿{
   "workspace": {
+    "password_login": "Log in with a password",
+    "device_login": "Log in with a device",
+    "show_password": "Show password",
     "back_top": "Back to top",
     "file_tree": "File tree",
     "paste_file_list": "Files and folders",
