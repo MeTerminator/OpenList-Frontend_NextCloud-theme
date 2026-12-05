@@ -286,6 +286,10 @@ header.cloud-header.manage-header {
   width: max-content;
   margin-right: 0;
 }
+.manage-header-identity .cloud-brand img {
+  width: 34px;
+  height: 34px;
+}
 .manage-header-identity .cloud-brand span {
   overflow: visible;
   text-overflow: clip;
@@ -1161,7 +1165,8 @@ body
     font-size: 18px;
   }
   .manage-header-identity .cloud-brand img {
-    max-width: 32px;
+    width: 32px;
+    height: 32px;
   }
   .manage-header-identity .cloud-section {
     padding-inline-start: 8px;
