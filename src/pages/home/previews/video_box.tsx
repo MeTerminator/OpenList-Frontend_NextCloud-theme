@@ -1,3 +1,5 @@
+import { usePreviewFile } from "~/hooks/previewFile"
+import type { ArchiveObj } from "~/types"
 import {
   Flex,
   VStack,
@@ -11,7 +13,7 @@ import {
 } from "@hope-ui/solid"
 import { For, JSXElement, createSignal, createMemo, Show } from "solid-js"
 import { useRouter, useLink, useT, usePath, getGlobalPage } from "~/hooks"
-import { getPagination, objStore, setShouldKeepState } from "~/store"
+import { getPagination, setShouldKeepState } from "~/store"
 import { ObjType } from "~/types"
 import { convertURL, getPlatform, pathDir } from "~/utils"
 import Artplayer from "artplayer"
@@ -139,6 +141,7 @@ export const VideoBox = (props: {
   children: JSXElement
   onAutoNextChange: (v: boolean) => void
 }) => {
+  const objStore = usePreviewFile()
   const { replace, pathname } = useRouter()
   const { currentObjLink } = useLink()
   const { handleFolder } = usePath()
@@ -160,7 +163,10 @@ export const VideoBox = (props: {
     }
     if (isLoadMore) {
       let path = pathname()
-      if (!path.endsWith(objStore.obj.name)) {
+      if (
+        (objStore.obj as ArchiveObj).archive ||
+        !path.endsWith(objStore.obj.name)
+      ) {
         // 单文件分享
         videos.push(objStore.obj)
         setVideoName(objStore.obj.name)

@@ -1,14 +1,16 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import "aplayer/dist/APlayer.min.css"
 import "./audio.css"
 import APlayer from "aplayer"
 import { Box } from "@hope-ui/solid"
 import { onCleanup, onMount } from "solid-js"
 import { useLink, useRouter, useTitle } from "~/hooks"
-import { getMainColor, getSetting, getSettingBool, objStore } from "~/store"
+import { getMainColor, getSetting, getSettingBool } from "~/store"
 import { ObjType, StoreObj } from "~/types"
 import { baseName, fsGet } from "~/utils"
 
 const Preview = () => {
+  const objStore = usePreviewFile()
   const { proxyLink, rawLink, previewPage } = useLink()
   const { searchParams } = useRouter()
   let audios = objStore.objs.filter((obj) => obj.type === ObjType.AUDIO)

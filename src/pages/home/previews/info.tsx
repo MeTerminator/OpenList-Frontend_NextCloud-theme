@@ -1,11 +1,12 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Heading, Image, Text, VStack } from "@hope-ui/solid"
 import { JSXElement } from "solid-js"
 import { useT } from "~/hooks"
-import { objStore } from "~/store"
 import { formatDate, getFileSize } from "~/utils"
 import { FileGlyph } from "../folder/FileGlyph"
 
 export const FileInfo = (props: { children: JSXElement }) => {
+  const objStore = usePreviewFile()
   const t = useT()
   return (
     <VStack class="fileinfo" py="$6" spacing="$6" w="$full">

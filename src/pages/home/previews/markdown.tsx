@@ -1,9 +1,10 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Markdown, MaybeLoading } from "~/components"
 import { useFetchText } from "~/hooks"
-import { objStore } from "~/store"
 import { ext } from "~/utils"
 
 const MdPreview = () => {
+  const objStore = usePreviewFile()
   const [content] = useFetchText()
   return (
     <MaybeLoading loading={content.loading}>

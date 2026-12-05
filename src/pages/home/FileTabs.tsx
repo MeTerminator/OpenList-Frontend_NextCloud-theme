@@ -147,21 +147,26 @@ export const FileTabs = () => {
                     <TbFolder />
                     <span>{label(tab.url)}</span>
                   </button>
-                  <button
-                    class="file-tab-close"
-                    style={{
-                      visibility:
-                        liveTabs().length > 1 || closing().includes(tab.id)
-                          ? "visible"
-                          : "hidden",
+                  <div
+                    class="file-tab-close-slot"
+                    classList={{
+                      collapsed:
+                        liveTabs().length === 1 && !closing().includes(tab.id),
                     }}
-                    aria-label={
-                      t("home.workspace.close_tab") + " · " + label(tab.url)
+                    inert={
+                      liveTabs().length === 1 && !closing().includes(tab.id)
                     }
-                    onClick={() => close(tab.id)}
                   >
-                    <TbX />
-                  </button>
+                    <button
+                      class="file-tab-close"
+                      aria-label={
+                        t("home.workspace.close_tab") + " · " + label(tab.url)
+                      }
+                      onClick={() => close(tab.id)}
+                    >
+                      <TbX />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { ArchivePreviewFile } from "~/hooks/previewFile"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,6 +14,7 @@ import {
 import { Motion } from "solid-motionone"
 import {
   batch,
+  type Component,
   createEffect,
   createMemo,
   createSignal,
@@ -21,18 +23,9 @@ import {
   Show,
   Switch,
   Suspense,
-  onCleanup,
 } from "solid-js"
 import { Dynamic } from "solid-js/web"
-import {
-  getMainColor,
-  local,
-  me,
-  OrderBy,
-  password,
-  objStore,
-  ObjStore,
-} from "~/store"
+import { getMainColor, local, me, OrderBy, password, objStore } from "~/store"
 import {
   Obj,
   ObjTree,
@@ -403,7 +396,7 @@ const Preview = () => {
       ...obj,
       sign: sign,
       inner_path: innerPath,
-      archive: originalObj,
+      archive: objStore.obj,
       pass: archive_pass,
     }
   }
@@ -425,11 +418,12 @@ const Preview = () => {
       .map((f) => buildObjWithInner(f)),
   )
 
+  const innerFile = createMemo(() =>
+    files().find((file) => file.name === selectedFile()),
+  )
   const previews = createMemo(() => {
-    const file = files().find((f) => f.name === selectedFile())
-    if (!file) return []
-
-    return getPreviews({ ...file, provider: objStore.provider })
+    const file = innerFile()
+    return file ? getPreviews({ ...file, provider: objStore.provider }) : []
   })
 
   const currentPreview = createMemo(() => {
@@ -442,39 +436,10 @@ const Preview = () => {
     return p[0]
   })
 
-  // Cast to ArchiveObj to make sure onCleanup can delete archive property correctly
-  const originalObj: ArchiveObj = {
-    ...objStore.obj,
-    inner_path: undefined,
-    archive: undefined,
-  }
-  const originalRawUrl = objStore.raw_url
-
   const changeFile = (name: string) => {
-    batch(() => {
-      if (name === "") {
-        // Restore
-        ObjStore.setObj(originalObj)
-        ObjStore.setRawUrl(originalRawUrl)
-        setSelectedFile("")
-      } else {
-        // Set new
-        const file = files().find((f) => f.name === name)
-        if (file) {
-          const innerUrl = rawLink(file)
-          ObjStore.setObj(file)
-          ObjStore.setRawUrl(innerUrl)
-          setSelectedFile(name)
-        }
-      }
-    })
+    if (!name || files().some((file) => file.name === name))
+      setSelectedFile(name)
   }
-
-  onCleanup(() => {
-    // Restore original values
-    ObjStore.setObj(originalObj)
-    ObjStore.setRawUrl(originalRawUrl)
-  })
 
   createEffect(() => {
     selectedFile()
@@ -569,30 +534,52 @@ const Preview = () => {
             }
           >
             <VStack w="$full" spacing="$2" alignItems="center">
-              <Show when={currentPreview()}>
-                <Suspense fallback={<FullLoading />}>
-                  <Dynamic
-                    component={currentPreview()?.component}
-                    images={files().filter((f) => f.type === ObjType.IMAGE)}
-                    navigate={(name) => {
-                      changeFile(name)
-                    }}
-                  />
-                </Suspense>
+              <Show when={innerFile()} keyed>
+                {(file) => (
+                  <ArchivePreviewFile.Provider
+                    value={{ obj: file, raw_url: rawLink(file) }}
+                  >
+                    <Show when={currentPreview()}>
+                      <Suspense fallback={<FullLoading />}>
+                        <Dynamic<
+                          Component<{
+                            images: ArchiveObj[]
+                            navigate: (name: string) => void
+                          }>
+                        >
+                          component={currentPreview()?.component}
+                          images={files().filter(
+                            (f) => f.type === ObjType.IMAGE,
+                          )}
+                          navigate={(name: string) => {
+                            changeFile(name)
+                          }}
+                        />
+                      </Suspense>
+                    </Show>
+                    <HStack
+                      w="$full"
+                      justifyContent="center"
+                      spacing="$2"
+                      p="$2"
+                    >
+                      <Show when={previews().length > 1}>
+                        <SelectWrapper
+                          value={currentPreview()?.key || ""}
+                          onChange={(value) =>
+                            setSelectedPreviewKey(String(value))
+                          }
+                          options={previews().map((p) => ({
+                            value: p.key,
+                            label: p.name,
+                          }))}
+                        />
+                      </Show>
+                      <OpenWith />
+                    </HStack>
+                  </ArchivePreviewFile.Provider>
+                )}
               </Show>
-              <HStack w="$full" justifyContent="center" spacing="$2" p="$2">
-                <Show when={previews().length > 1}>
-                  <SelectWrapper
-                    value={currentPreview()?.key || ""}
-                    onChange={(value) => setSelectedPreviewKey(String(value))}
-                    options={previews().map((p) => ({
-                      value: p.key,
-                      label: p.name,
-                    }))}
-                  />
-                </Show>
-                <OpenWith />
-              </HStack>
             </VStack>
           </Show>
         </Match>

@@ -1,5 +1,6 @@
+import { usePreviewFile } from "./previewFile"
 import { createResource } from "solid-js"
-import { getHideFiles, objStore } from "~/store"
+import { getHideFiles } from "~/store"
 import { Obj } from "~/types"
 import { decodeText, fetchText, notify, pathJoin } from "~/utils"
 import { useT, useLink, useRouter } from "."
@@ -86,6 +87,7 @@ export const useUtil = () => {
 }
 
 export function useFetchText() {
+  const objStore = usePreviewFile()
   const { proxyLink } = useLink()
   const fetchContent = async () => {
     let fileurl = proxyLink(objStore.obj, true)

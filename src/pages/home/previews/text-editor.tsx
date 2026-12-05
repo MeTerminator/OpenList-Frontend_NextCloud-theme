@@ -1,3 +1,4 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import {
   Box,
   Button,
@@ -42,7 +43,7 @@ import { BoxWithFullScreen, EncodingSelect, MaybeLoading } from "~/components"
 import { monaco, MonacoEditorLoader } from "~/components/MonacoEditor"
 import { useFetchText, useParseText, useRouter, useT, useUtil } from "~/hooks"
 import { StreamUpload } from "~/pages/home/uploads/stream"
-import { local, objStore, setLocal, userCan } from "~/store"
+import { local, setLocal, userCan } from "~/store"
 import { notify } from "~/utils"
 
 interface LanguageOption {
@@ -51,6 +52,7 @@ interface LanguageOption {
 }
 
 function Editor(props: { data?: string | ArrayBuffer; contentType?: string }) {
+  const objStore = usePreviewFile()
   const { colorMode } = useColorMode()
   const theme = createMemo(() => (colorMode() === "light" ? "vs" : "vs-dark"))
   const { pathname } = useRouter()

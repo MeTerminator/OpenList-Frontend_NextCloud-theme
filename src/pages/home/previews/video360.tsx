@@ -1,13 +1,15 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Box } from "@hope-ui/solid"
 import { VideoBox } from "./video_box"
 import { createSignal, onCleanup, onMount } from "solid-js"
-import { getSettingBool, objStore } from "~/store"
+import { getSettingBool } from "~/store"
 import { ObjType } from "~/types"
 import View360, { ControlBar, EquirectProjection } from "@egjs/view360"
 import "@egjs/view360/css/view360.min.css"
 import "./video360.css"
 
 const Preview = () => {
+  const objStore = usePreviewFile()
   let viewer: View360
 
   onMount(() => {

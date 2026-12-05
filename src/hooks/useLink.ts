@@ -1,3 +1,4 @@
+import { usePreviewFile } from "./previewFile"
 import { objStore, State, me } from "~/store"
 import { fileActionItems } from "./useFileActionTarget"
 import { Obj, ArchiveObj } from "~/types"
@@ -66,6 +67,7 @@ export const getLinkByDirAndObj = (
 
 // get download link by current state and pathname
 export const useLink = () => {
+  const preview = usePreviewFile()
   const { pathname, isShare } = useRouter()
   const getLinkByObj = (obj: Obj, type?: URLType, encodeAll?: boolean) => {
     let dir: string
@@ -93,7 +95,7 @@ export const useLink = () => {
       return getLinkByObj(obj, "preview", encodeAll)
     },
     currentObjLink: (encodeAll?: boolean) => {
-      return rawLink(objStore.obj, encodeAll)
+      return rawLink(preview.obj, encodeAll)
     },
   }
 }

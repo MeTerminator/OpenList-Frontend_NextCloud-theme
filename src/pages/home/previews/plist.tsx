@@ -1,10 +1,11 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Button } from "@hope-ui/solid"
 import { createSignal } from "solid-js"
 import { useT } from "~/hooks"
-import { objStore } from "~/store"
 import { FileInfo } from "./info"
 
 const Plist = () => {
+  const objStore = usePreviewFile()
   const t = useT()
   const [installing, setInstalling] = createSignal(false)
   return (

@@ -532,9 +532,17 @@ body
   white-space: nowrap;
   overflow: hidden;
 }
+.file-tab-close-slot {
+  width: 29px;
+  overflow: clip;
+}
+.file-tab-close-slot.collapsed {
+  width: 0;
+}
 .file-tab-close {
-  padding: 5px;
-  margin-right: 3px;
+  width: 26px;
+  min-height: 32px;
+  justify-content: center;
 }
 .file-tab-add,
 .clipboard-clear {
@@ -627,8 +635,7 @@ body
     right: auto;
     left: 0;
   }
-  .file-tab-add,
-  .file-tab-close {
+  .file-tab-add {
     min-height: 32px;
   }
 }
@@ -1055,6 +1062,9 @@ body
   outline-offset: -2px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .file-tab-close-slot {
+    transition: width 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
   .file-tab-track.entering:not(.closing) {
     animation: file-tab-reveal 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
   }

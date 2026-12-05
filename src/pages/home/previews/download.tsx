@@ -1,3 +1,4 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import {
   Button,
   ButtonGroup,
@@ -11,7 +12,6 @@ import {
   PopoverTrigger,
 } from "@hope-ui/solid"
 import { useCopyLink, useLink, useT } from "~/hooks"
-import { objStore } from "~/store"
 import { FileInfo } from "./info"
 import { OpenWith } from "../file/open-with"
 import { createSignal, Show } from "solid-js"
@@ -19,6 +19,7 @@ import { BsQrCode } from "solid-icons/bs"
 import QRCode from "qrcode"
 
 export const Download = (props: { openWith?: boolean }) => {
+  const objStore = usePreviewFile()
   const t = useT()
   const { copyCurrentRawLink } = useCopyLink()
   const { currentObjLink } = useLink()

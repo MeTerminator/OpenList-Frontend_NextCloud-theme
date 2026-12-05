@@ -1,3 +1,4 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import {
   VStack,
   HStack,
@@ -23,7 +24,7 @@ import {
   createDisclosure,
 } from "@hope-ui/solid"
 import { createEffect, createSignal, For, JSX, onMount, Show } from "solid-js"
-import { getSettingBool, objStore } from "~/store"
+import { getSettingBool } from "~/store"
 import {
   TorrentInfo,
   CASInfo,
@@ -468,6 +469,7 @@ function methodBadgeColor(
 }
 
 const TorrentPreview = () => {
+  const objStore = usePreviewFile()
   const t = useT()
   const { proxyLink, rawLink } = useLink()
   const { isShare, pathname, to } = useRouter()

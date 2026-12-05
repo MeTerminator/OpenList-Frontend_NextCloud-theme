@@ -1,6 +1,7 @@
 import { IconTypes } from "solid-icons"
 import {
   TbExternalLink,
+  TbBrowserPlus,
   TbPencil,
   TbCopy,
   TbScissors,
@@ -25,6 +26,7 @@ export interface Operations {
   }
 }
 export const operations: Operations = {
+  open_tab: { icon: TbBrowserPlus },
   open_with: { icon: TbExternalLink },
   rename: { icon: TbPencil },
   copy: { icon: TbCopy },

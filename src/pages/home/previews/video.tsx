@@ -1,7 +1,8 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Box } from "@hope-ui/solid"
 import { createMemo, createSignal, onCleanup, onMount } from "solid-js"
 import { useRouter, useLink } from "~/hooks"
-import { getMainColor, getSettingBool, objStore } from "~/store"
+import { getMainColor, getSettingBool } from "~/store"
 import { ObjType } from "~/types"
 import { encodePath, ext, pathDir, pathJoin, safeJsonParse } from "~/utils"
 import Artplayer from "artplayer"
@@ -53,6 +54,7 @@ function ensureAc3Decoder() {
 }
 
 const Preview = () => {
+  const objStore = usePreviewFile()
   const t = useT()
   const { pathname, searchParams } = useRouter()
   const { proxyLink } = useLink()

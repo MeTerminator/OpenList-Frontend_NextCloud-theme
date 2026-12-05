@@ -1,13 +1,69 @@
 diff --git a/dist/solid-contextmenu.js b/dist/solid-contextmenu.js
-index 8f6916424d7bdeeb717ca665953272f3de2ee35c..ef9f2f5ab4c3dee21d868d711a54d443ceeaafc8 100644
+index 8f6916424d7bdeeb717ca665953272f3de2ee35c..fbfdd5c6d4ee9e6bb4d771d0ddab011d6aab80e7 100644
 --- a/dist/solid-contextmenu.js
 +++ b/dist/solid-contextmenu.js
-@@ -254,7 +254,7 @@ const ue = /* @__PURE__ */ W("<div></div>", 2), $e = () => (() => {
+@@ -117,15 +117,24 @@ const re = /* @__PURE__ */ W("<div></div>", 2), T = (e, t, s) => e + t <= s ? e
+   });
+   let x;
+   const [h, b] = D();
+-  L.on("show", (r) => {
+-    r.id === t.id && (r.event.preventDefault(), b(r.props), f(!0), w(r.position ?? de({
+-      x: r.event.clientX,
+-      y: r.event.clientY
+-    }, {
+-      width: x.offsetWidth,
+-      height: x.offsetHeight
+-    })));
+-  });
++  const showMenu = (r) => {
++    if (r.id !== t.id) return;
++    r.event.preventDefault();
++    b(r.props);
++    f(!0);
++    if (r.position) {
++      w(r.position);
++      return;
++    }
++    queueMicrotask(() => {
++      if (!i() || !x) return;
++      w(de({ x: r.event.clientX, y: r.event.clientY }, {
++        width: x.offsetWidth,
++        height: x.offsetHeight
++      }));
++    });
++  };
++  L.on("show", showMenu);
+   const a = () => {
+     L.emit("hide", t.id), f(!1);
+   }, $ = F({
+@@ -134,10 +143,8 @@ const re = /* @__PURE__ */ W("<div></div>", 2), T = (e, t, s) => e + t <= s ? e
+     hide: a,
+     props: h
+   }, t);
+-  L.on("hideAll", () => {
+-    a();
+-  }), R(() => {
+-    L.off("show"), L.off("hideAll");
++  L.on("hideAll", a), R(() => {
++    L.off("show", showMenu), L.off("hideAll", a);
+   });
+   const m = E(() => {
+     let r = "";
+@@ -254,12 +261,13 @@ const ue = /* @__PURE__ */ W("<div></div>", 2), $e = () => (() => {
        y: d
      }), console.log($());
    }, [r, y] = D(!1), v = () => {
 -    y(!0), C();
 +    y(!0), queueMicrotask(() => r() && a?.isConnected && C());
    };
-   return L.on("hide", (n) => {
+-  return L.on("hide", (n) => {
++  const hideSubmenu = (n) => {
      n === A && y(!1);
+-  }), R(() => {
+-    L.off("hide");
++  };
++  return L.on("hide", hideSubmenu), R(() => {
++    L.off("hide", hideSubmenu);
+   }), k(p, {
+     get when() {
+       return !h();

@@ -1,3 +1,4 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import {
   Button,
   Icon,
@@ -8,11 +9,12 @@ import {
 } from "@hope-ui/solid"
 import { For, Show } from "solid-js"
 import { useLink, useT } from "~/hooks"
-import { getExternalPreviews, objStore } from "~/store"
+import { getExternalPreviews } from "~/store"
 import { FaSolidAngleDown } from "solid-icons/fa"
 import { convertURL } from "~/utils"
 
 export const OpenWith = () => {
+  const objStore = usePreviewFile()
   const t = useT()
   const previews = getExternalPreviews(objStore.obj.name)
   const { currentObjLink } = useLink()

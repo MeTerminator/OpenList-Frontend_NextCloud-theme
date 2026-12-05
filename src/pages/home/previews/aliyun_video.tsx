@@ -1,10 +1,10 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Box, Center } from "@hope-ui/solid"
 import { Show, createMemo, createSignal, onCleanup, onMount } from "solid-js"
 import { useRouter, useLink, useFetch } from "~/hooks"
 import {
   getMainColor,
   getSettingBool,
-  objStore,
   password,
   setShouldKeepState,
 } from "~/store"
@@ -63,6 +63,7 @@ export interface Meta {
 }
 
 const Preview = () => {
+  const objStore = usePreviewFile()
   const { pathname, searchParams } = useRouter()
   const { proxyLink } = useLink()
   const navigate = useNavigate()

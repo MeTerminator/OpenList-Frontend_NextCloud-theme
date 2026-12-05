@@ -1,10 +1,11 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { BoxWithFullScreen, Error, FullLoading } from "~/components"
 import { useCDN, useRouter, useT } from "~/hooks"
-import { objStore } from "~/store"
 import { loadScriptIIFE } from "~/utils"
 import { onCleanup, onMount, createSignal, Show } from "solid-js"
 
 const Preview = () => {
+  const objStore = usePreviewFile()
   const t = useT()
   const { replace } = useRouter()
   const [loading, setLoading] = createSignal(true)

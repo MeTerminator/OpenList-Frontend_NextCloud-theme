@@ -33,6 +33,14 @@ import axios from "axios"
 
 const ItemContent = (props: { name: string }) => {
   const t = useT()
+  const label = () =>
+    t(
+      props.name === "move"
+        ? "home.workspace.cut"
+        : props.name === "open_tab"
+          ? "home.workspace.open_tab"
+          : `home.toolbar.${props.name}`,
+    ).replace(/\s*(?:\.{3}|…)+\s*$/u, "")
   return (
     <HStack spacing="$2">
       <Icon
@@ -40,13 +48,7 @@ const ItemContent = (props: { name: string }) => {
         boxSize="$5"
         color={operations[props.name].color}
       />
-      <Text>
-        {t(
-          props.name === "move"
-            ? "home.workspace.cut"
-            : `home.toolbar.${props.name}`,
-        )}
-      </Text>
+      <Text>{label()}</Text>
     </HStack>
   )
 }
@@ -65,13 +67,15 @@ export function PreviewActions() {
         const rect = (
           event.currentTarget as HTMLElement
         ).getBoundingClientRect()
-        show(
-          new MouseEvent("click", {
-            clientX: rect.right,
-            clientY: rect.bottom,
-          }),
-          { props: objStore.obj },
-        )
+        queueMicrotask(() => {
+          show(
+            new MouseEvent("click", {
+              clientX: rect.right,
+              clientY: rect.bottom,
+            }),
+            { props: objStore.obj },
+          )
+        })
       }}
     />
   )
@@ -127,7 +131,7 @@ export const ContextMenu = () => {
             })
         }}
       >
-        {t("home.workspace.open_tab")}
+        <ItemContent name="open_tab" />
       </Item>
       <Show when={openWithPreviews().length > 0}>
         <Submenu

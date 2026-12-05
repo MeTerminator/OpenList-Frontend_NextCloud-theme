@@ -269,10 +269,12 @@ export const getPreviews = (
     res.push(downloadComponent)
     if (!isShare() || getSettingBool("share_preview")) {
       const textPreviewsToAdd = previews
-        .filter((p) =>
-          ["markdown", "markdown_with_word_wrap", "text_editor"].includes(
-            p.key,
-          ),
+        .filter(
+          (p) =>
+            (!isInArchive || p.availableInArchive !== false) &&
+            ["markdown", "markdown_with_word_wrap", "text_editor"].includes(
+              p.key,
+            ),
         )
         .map((p) => ({
           key: p.key,

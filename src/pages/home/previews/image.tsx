@@ -1,3 +1,4 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import {
   Box,
   Center,
@@ -38,7 +39,6 @@ import {
   ImageWithError,
 } from "~/components"
 import { useCDN, useRouter, useT } from "~/hooks"
-import { objStore } from "~/store"
 import { Obj, ObjType } from "~/types"
 import { ext, formatDate, getFileSize, loadScriptIIFE } from "~/utils"
 
@@ -141,6 +141,7 @@ const HeifView = (props: {
 
 // ── Preview ─────────────────────────────────────────────────────────
 const Preview = (props: PreviewProps) => {
+  const objStore = usePreviewFile()
   const t = useT()
   const { replace } = useRouter()
 

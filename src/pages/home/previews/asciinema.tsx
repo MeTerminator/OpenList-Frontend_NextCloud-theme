@@ -1,10 +1,11 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { Box } from "@hope-ui/solid"
 // @ts-ignore
 import * as AsciinemaPlayer from "asciinema-player"
 import "asciinema-player/dist/bundle/asciinema-player.css"
 import { onMount } from "solid-js"
-import { objStore } from "~/store"
 export default function Preview() {
+  const objStore = usePreviewFile()
   let d!: HTMLDivElement
 
   onMount(() => {

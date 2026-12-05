@@ -1,5 +1,5 @@
+import { usePreviewFile } from "~/hooks/previewFile"
 import { BoxWithFullScreen } from "~/components"
-import { objStore } from "~/store"
 import { hope, Tooltip, IconButton } from "@hope-ui/solid"
 import { convertURL } from "~/utils"
 import { Component, createMemo } from "solid-js"
@@ -7,6 +7,7 @@ import { useLink } from "~/hooks"
 import { TbExternalLink } from "solid-icons/tb"
 
 const IframePreview = (props: { scheme: string }) => {
+  const objStore = usePreviewFile()
   const { currentObjLink } = useLink()
   const iframeSrc = createMemo(() => {
     return convertURL(props.scheme, {
