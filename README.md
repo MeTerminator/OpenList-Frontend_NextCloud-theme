@@ -1,12 +1,12 @@
-# OpenList (frontend)
+# OpenList-Frontend_NextCloud-theme
 
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
-[![GitHub package.json version](https://img.shields.io/github/package-json/v/OpenListTeam/OpenList-Frontend)](./package.json)
+[![GitHub package.json version](https://img.shields.io/github/package-json/v/MeTerminator/OpenList-Frontend_NextCloud-theme)](https://github.com/MeTerminator/OpenList-Frontend_NextCloud-theme)
 [![NPM Version](https://img.shields.io/npm/v/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
 [![NPM Downloads](https://img.shields.io/npm/dw/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
 [![NPM Last Update](https://img.shields.io/npm/last-update/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
 
-[简体中文](#简体中文) · [English](#english)
+[简体中文](#简体中文) · [English](#english) · [GitHub](https://github.com/MeTerminator/OpenList-Frontend_NextCloud-theme)
 
 ## 简体中文
 
@@ -23,7 +23,8 @@ OpenList 文件工作区将目录浏览、文件预览和常用文件操作整�
 ### 文件工作区
 
 - **文件树与标签页。** 单击文件夹展开或折叠，双击打开或切换到已有标签页，中键单击会新开一个标签页。单击文件名打开预览。也可用 **+** 或文件夹菜单里的 **在新标签页中打开**。标签页开关时横向展开或收拢，最后一个标签页不占用关闭按钮的空间。动画遵循系统的减少动态效果设置。窄屏可通过文件树按钮展开侧栏。
-- **滚动与搜索。** 文件列表和预览在工作区内滚动，页眉和标签栏保持可见。点击标签栏右侧箭头返回顶部。启用搜索索引后，可从页眉或按 Ctrl/Cmd+K 打开搜索。
+- **网格文件名。** 文件名只显示一行，过长时用省略号截断主文件名，保留扩展名。鼠标悬停可查看完整名称。
+- **滚动与搜索。** 文件列表和预览在工作区内滚动，页眉和标签栏保持可见。从子目录或文件预览返回上层目录时，会恢复离开前的滚动位置。点击标签栏右侧箭头返回顶部。启用搜索索引后，可从页眉或按 Ctrl/Cmd+K 打开搜索。
 - **整理和多选。** 有写入权限时，文件夹工具栏提供上传、新建文件、新建文件夹等操作。也可刷新目录或切换复选框。按住 Ctrl/Cmd 单击可选中或取消选中，拖动文件区空白处可框选。右键打开操作菜单，悬停或聚焦底部操作栏图标可查看名称。
 - **跨标签页复制与移动。** 选择文件后执行 **复制** 或 **剪切**，进入目标目录并选择 **粘贴到此处**。在确认框中可以展开 **文件清单**，核对目标目录和将要操作的项目。清单默认收起，项目较多时可以滚动。确认框还提供覆盖、跳过及仅复制新项目等选项。只选择文件时可跟踪传输种子附属文件，也可使用 Ctrl/Cmd+C、X、V 快捷键。
 - **预览、分享和压缩包。** 文件预览页的三点菜单按文件类型和权限显示操作。分享页隐藏文件树。预览压缩包时，顶部和三点菜单始终对应压缩包本身，包内文件可通过右键下载或复制链接。包内条目需要解压后才能重命名。
@@ -52,7 +53,8 @@ The redesigned sign-in screen uses a blue background and a centered translucent 
 ### Working with files
 
 - **Browse in tabs.** Click a folder in the sidebar tree to expand or collapse it. Double-click its name to switch to its existing tab or open one. Middle-click to open another tab for the same folder. Select a file name to open its preview. Use **+** to open a tab, or choose **Open in new tab** from a folder’s action menu. Tabs expand and collapse horizontally, moving the following tabs and the **+** button with them. When only one tab remains, its close button and the space it occupied collapse. These animations respect the system’s reduced-motion preference. On small screens, use the file tree button to show or hide the sidebar.
-- **Scroll and search.** File lists and previews scroll inside the workspace while the header and tab bar stay visible. Use the arrow at the right end of the tab bar to return to the top. When search indexing is enabled, use the header search button or Ctrl/Cmd+K.
+- **Grid filenames.** Filenames stay on one line. Long names are shortened with an ellipsis before the file extension. Hover over a filename to see it in full.
+- **Scroll and search.** File lists and previews scroll inside the workspace while the header and tab bar stay visible. When you return to a parent folder from a subfolder or file preview, the workspace restores your previous scroll position. Use the arrow at the right end of the tab bar to return to the top. When search indexing is enabled, use the header search button or Ctrl/Cmd+K.
 - **Create and organize.** The folder toolbar provides upload, new file, and new folder actions when you have write access. Use the adjacent icons to refresh the directory or toggle selection checkboxes.
 - **Select multiple items.** Ctrl-click (Cmd-click on macOS) a file or folder to enter selection mode or toggle that item. Use a regular right-click to open the action menu. You can also drag from an empty part of the file area, including the space below the last row. The bottom toolbar shows the available actions. Hover over an icon or focus it with the keyboard to reveal its label.
 - **Copy or move across tabs.** Select items, choose **Copy** or **Cut**, open the destination folder, and choose **Paste here**. The confirmation dialog shows the destination. Expand **Files and folders** to review the names of the items you’re about to copy or move. The list starts collapsed, uses separate icons for files and folders, and scrolls when it contains many items. Select the heading again to collapse it. You can also choose whether to overwrite or skip existing files. Copy operations can also add only new files and folders. When the selection contains only files, you can include transfer seed sidecars. The usual Ctrl/Cmd+C, X, and V shortcuts also work in the file workspace.
