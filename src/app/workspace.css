@@ -1188,3 +1188,18 @@ body
   flex: none;
   color: var(--muted);
 }
+
+.storage-toolbar > button,
+.storage-view-selector {
+  flex: none;
+}
+.storage-driver-filter {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.storage-driver-filter [role="combobox"] {
+  width: 100%;
+}
+.storage-view-selector {
+  margin-inline-start: auto;
+}

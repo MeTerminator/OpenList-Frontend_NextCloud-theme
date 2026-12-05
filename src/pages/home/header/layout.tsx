@@ -1,4 +1,4 @@
-import { For } from "solid-js"
+import { ViewSelector } from "~/components/ViewSelector"
 import { TbList, TbLayoutGrid, TbPhoto } from "solid-icons/tb"
 import { useT } from "~/hooks"
 import { layout, setLayout } from "~/store"
@@ -12,26 +12,15 @@ const views = [
 export const Layout = () => {
   const t = useT()
   return (
-    <fieldset
-      class="drive-views"
-      aria-label={t("home.local_settings.global_default_layout")}
-    >
-      <For each={views}>
-        {(view) => (
-          <label title={t(`home.layouts.${view.key}`)}>
-            <input
-              type="radio"
-              name="drive-view"
-              checked={layout() === view.key}
-              aria-label={t(`home.layouts.${view.key}`)}
-              onChange={() => setLayout(view.key)}
-            />
-            <span>
-              <view.icon size={19} />
-            </span>
-          </label>
-        )}
-      </For>
-    </fieldset>
+    <ViewSelector
+      label={t("home.local_settings.global_default_layout")}
+      value={layout()}
+      options={views.map(({ key, icon }) => ({
+        value: key,
+        label: t(`home.layouts.${key}`),
+        icon,
+      }))}
+      onChange={setLayout}
+    />
   )
 }

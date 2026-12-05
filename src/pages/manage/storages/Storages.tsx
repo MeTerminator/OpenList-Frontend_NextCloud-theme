@@ -1,8 +1,10 @@
+import { TbLayoutGrid, TbList } from "solid-icons/tb"
+import { ViewSelector } from "~/components/ViewSelector"
 import {
   Box,
   Button,
   Grid,
-  HStack,
+  Flex,
   Select,
   SelectContent,
   SelectIcon,
@@ -19,7 +21,6 @@ import {
   Thead,
   Tr,
   VStack,
-  Switch as HopeSwitch,
 } from "@hope-ui/solid"
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js"
 import { useFetch, useManageTitle, useRouter, useT } from "~/hooks"
@@ -62,20 +63,19 @@ const Storages = () => {
       return selectedDrivers().includes(storage.driver)
     })
   })
-  const [layout, setLayout] = createStorageSignal(
+  const [storedLayout, setLayout] = createStorageSignal(
     "storages-layout",
-    "grid" as "grid" | "table",
+    "grid",
   )
+  const layout = () => (storedLayout() === "table" ? "table" : "grid")
   return (
     <VStack spacing="$3" alignItems="start" w="$full">
-      <HStack
-        spacing="$2"
+      <Flex
+        class="storage-toolbar"
         gap="$2"
         w="$full"
-        wrap={{
-          "@initial": "wrap",
-          "@md": "unset",
-        }}
+        wrap="wrap"
+        alignItems="center"
       >
         <Button
           colorScheme="accent"
@@ -99,46 +99,57 @@ const Storages = () => {
           {t("storages.other.load_all")}
         </Button>
         <Show when={drivers().length > 0}>
-          <Select
-            multiple
-            value={selectedDrivers()}
-            onChange={setSelectedDrivers}
-            // variant="outline"
-          >
-            <SelectTrigger>
-              <SelectPlaceholder>
-                {t("storages.other.filter_by_driver")}
-              </SelectPlaceholder>
-              <SelectValue />
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectListbox>
-                <For each={drivers()}>
-                  {(item) => (
-                    <SelectOption value={item}>
-                      <SelectOptionText>
-                        {t(`drivers.drivers.${item}`)}
-                      </SelectOptionText>
-                      <SelectOptionIndicator />
-                    </SelectOption>
-                  )}
-                </For>
-              </SelectListbox>
-            </SelectContent>
-          </Select>
+          <div class="storage-driver-filter">
+            <Select
+              multiple
+              value={selectedDrivers()}
+              onChange={setSelectedDrivers}
+              // variant="outline"
+            >
+              <SelectTrigger>
+                <SelectPlaceholder>
+                  {t("storages.other.filter_by_driver")}
+                </SelectPlaceholder>
+                <SelectValue />
+                <SelectIcon />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectListbox>
+                  <For each={drivers()}>
+                    {(item) => (
+                      <SelectOption value={item}>
+                        <SelectOptionText>
+                          {t(`drivers.drivers.${item}`)}
+                        </SelectOptionText>
+                        <SelectOptionIndicator />
+                      </SelectOption>
+                    )}
+                  </For>
+                </SelectListbox>
+              </SelectContent>
+            </Select>
+          </div>
         </Show>
-        <HopeSwitch
-          checked={layout() === "table"}
-          onChange={(e: Event) => {
-            setLayout(
-              (e.currentTarget as HTMLInputElement).checked ? "table" : "grid",
-            )
-          }}
-        >
-          {t("storages.other.table_layout")}
-        </HopeSwitch>
-      </HStack>
+        <div class="storage-view-selector">
+          <ViewSelector
+            label={t("home.local_settings.global_default_layout")}
+            value={layout()}
+            options={[
+              {
+                value: "table",
+                label: t("storages.other.table_layout"),
+                icon: TbList,
+              },
+              {
+                value: "grid",
+                label: t("home.layouts.grid"),
+                icon: TbLayoutGrid,
+              },
+            ]}
+            onChange={setLayout}
+          />
+        </div>
+      </Flex>
       <Switch>
         <Match when={layout() === "grid"}>
           <Grid
