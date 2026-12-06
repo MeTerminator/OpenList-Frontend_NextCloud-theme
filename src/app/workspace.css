@@ -96,9 +96,6 @@ header.cloud-header {
   justify-content: center;
   padding: 0;
 }
-.drive-frame {
-  padding: 8px clamp(8px, 1.2vw, 20px) 12px;
-}
 .drive-action svg {
   width: 20px;
   height: 20px;
@@ -517,14 +514,12 @@ body
 }
 .file-tabs {
   gap: 6px;
-  margin: 0 4px 6px;
   min-width: 0;
 }
 .file-tab-list {
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  padding: 3px;
 }
 .file-tab {
   flex: none;
@@ -652,9 +647,6 @@ body
   cursor: not-allowed;
 }
 @media (max-width: 767px) {
-  .drive-frame {
-    padding: 4px 6px 8px;
-  }
   .clipboard-options {
     right: auto;
     left: 0;
@@ -684,15 +676,6 @@ body
   background: var(--hope-colors-neutral2);
 }
 
-.drive-frame {
-  display: grid;
-  grid-template-columns: clamp(190px, 18vw, 280px) minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.workspace-main {
-  min-width: 0;
-}
 .file-sidebar {
   position: sticky;
   top: 68px;
@@ -793,12 +776,7 @@ body
   display: none;
 }
 @media (max-width: 767px) {
-  .drive-frame {
-    display: block;
-  }
   .file-sidebar {
-    position: static;
-    margin-bottom: 5px;
     padding: 4px 8px;
     border-radius: 12px;
     max-height: 55dvh;
@@ -969,6 +947,7 @@ body
 }
 
 .file-workspace {
+  --workspace-gap: 12px;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
@@ -982,11 +961,15 @@ body
   flex: none;
   z-index: var(--hope-zIndices-sticky, 1000);
 }
-.file-workspace .drive-frame {
-  flex: 1;
-  min-height: 0;
+.drive-frame {
+  display: grid;
+  grid-template-columns: clamp(190px, 18vw, 280px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  gap: var(--workspace-gap);
+  padding: var(--workspace-gap);
 }
 .sidebar-column,
 .workspace-main {
@@ -994,6 +977,9 @@ body
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+}
+.workspace-main {
+  gap: var(--workspace-gap);
 }
 .sidebar-column .file-sidebar {
   position: static;
@@ -1015,10 +1001,12 @@ body
   flex-shrink: 0;
 }
 @media (max-width: 767px) {
-  .file-workspace .drive-frame {
+  .file-workspace {
+    --workspace-gap: 8px;
+  }
+  .drive-frame {
     display: flex;
     flex-direction: column;
-    gap: 4px;
   }
   .sidebar-column {
     flex: 0 1 auto;
