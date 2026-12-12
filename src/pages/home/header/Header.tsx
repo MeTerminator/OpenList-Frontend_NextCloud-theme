@@ -1,6 +1,7 @@
 import { Show } from "solid-js"
 import { WorkspaceBrand } from "~/components/WorkspaceBrand"
-import { TbSearch, TbUser } from "solid-icons/tb"
+import { workspaceHook } from "../workspaceHook"
+import { TbWorld, TbSearch, TbUser } from "solid-icons/tb"
 import { LinkWithBase } from "~/components"
 import { MediaSidebarTrigger } from "~/components/MediaSidebar"
 import { useRouter, useT } from "~/hooks"
@@ -43,6 +44,20 @@ export const Header = (props: { flush?: boolean } = {}) => {
             <span>{t("home.search.search")}</span>
             <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
           </button>
+        </Show>
+        <Show when={workspaceHook()?.website}>
+          {(site) => (
+            <a
+              class="cloud-account"
+              href={site().href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={site().name}
+              aria-label={site().name}
+            >
+              <TbWorld />
+            </a>
+          )}
         </Show>
         <LinkWithBase
           class="cloud-account"

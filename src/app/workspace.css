@@ -1191,3 +1191,29 @@ body
 .storage-view-selector {
   margin-inline-start: auto;
 }
+
+.storage-shortcuts,
+.storage-shortcuts nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.storage-shortcuts {
+  justify-content: space-between;
+  margin-block: 4px 8px;
+}
+.storage-shortcuts .drive-action {
+  font-size: 13px;
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+}
+.storage-shortcuts [aria-current="page"] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 600;
+}

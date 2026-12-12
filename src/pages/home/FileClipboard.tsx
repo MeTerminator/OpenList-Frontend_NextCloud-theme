@@ -17,7 +17,16 @@ import {
   TbScissors,
   TbX,
 } from "solid-icons/tb"
-import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
+import { workspaceHook } from "./workspaceHook"
+import {
+  For,
+  Show,
+  createMemo,
+  createEffect,
+  createSignal,
+  on,
+  onCleanup,
+} from "solid-js"
 import { usePath, useRouter, useT } from "~/hooks"
 import { useFileActionTarget } from "~/hooks/useFileActionTarget"
 import { HistoryMap, objStore, State, userCan } from "~/store"
@@ -38,9 +47,10 @@ type Transfer = {
 
 export function FileClipboard() {
   const t = useT()
-  const { pathname, isShare } = useRouter()
+  const { pathname, isShare, to } = useRouter()
   const { directory, items: selectedObjs } = useFileActionTarget()
   const { refresh } = usePath()
+  const shortcuts = createMemo(() => workspaceHook()?.clipboard?.(pathname()))
   const [clip, setClip] = createSignal<Transfer>()
   const [busy, setBusy] = createSignal(false)
   const [policy, setPolicy] = createSignal("default")
@@ -79,29 +89,42 @@ export function FileClipboard() {
     setFollowSeed(false)
     return true
   }
-  const invalidTarget = (entry: Transfer) =>
-    entry.source === pathname() ||
+  const invalidTarget = (entry: Transfer, target: string) =>
+    entry.source === target ||
     entry.items.some((o) => {
       const child = pathJoin(entry.source, o.name)
-      return (
-        o.directory &&
-        (pathname() === child || pathname().startsWith(child + "/"))
-      )
+      return o.directory && (target === child || target.startsWith(child + "/"))
     })
-  const canPaste = () => {
+  const canPaste = (target = pathname()) => {
     const entry = clip()
     return (
       entry &&
       available() &&
       userCan(entry.mode) &&
       !busy() &&
-      !invalidTarget(entry)
+      !invalidTarget(entry, target)
     )
+  }
+  const quickCopy = () => {
+    const action = shortcuts()
+    if (!action || !available() || destination() || !stage("copy")) return
+    if (!canPaste(action.target)) return
+    setPolicy(action.policy ?? "default")
+    setDestination(action.target)
   }
   const paste = async () => {
     const entry = clip()
-    if (!entry || !canPaste() || destination() !== pathname()) return
-    const target = pathname()
+    const target = destination()
+    if (!entry || !target || !canPaste(target)) return
+    if (
+      target !== pathname() &&
+      !(
+        entry.mode === "copy" &&
+        entry.source === pathname() &&
+        target === shortcuts()?.target
+      )
+    )
+      return
     const names = entry.items.map((o) => o.name)
     const args = [
       entry.source,
@@ -169,119 +192,159 @@ export function FileClipboard() {
     document.removeEventListener("keydown", shortcut)
   })
   return (
-    <Show when={clip()}>
-      {(entry) => (
-        <section
-          class="file-clipboard"
-          aria-label={t("home.workspace.clipboard")}
-        >
-          <div class="clipboard-summary" role="status">
-            {entry().mode === "move" ? <TbScissors /> : <TbClipboard />}
-            <span>
-              {t(
-                entry().mode === "move"
-                  ? "home.workspace.cut_items"
-                  : "home.workspace.copied_items",
-                { count: entry().items.length },
-              )}
-            </span>
-            <small title={entry().source}>{entry().source}</small>
-          </div>
-          <div class="clipboard-controls">
-            <Modal opened={!!destination()} onClose={dismiss}>
-              <ModalOverlay />
-              <ModalContent>
-                <ModalHeader>{t("home.workspace.paste_options")}</ModalHeader>
-                <ModalBody display="grid" gap="$3">
-                  <p style={{ "overflow-wrap": "anywhere" }}>
-                    {t("home.workspace.paste_destination", {
-                      count: entry().items.length,
-                    })}{" "}
-                    <strong>{destination()}</strong>
-                  </p>
-                  <details class="paste-file-list">
-                    <summary>
-                      <TbChevronRight aria-hidden="true" />
-                      {t("home.workspace.paste_file_list")}
-                    </summary>
-                    <ul>
-                      <For each={entry().items}>
-                        {(item) => (
-                          <li>
-                            {item.directory ? (
-                              <TbFolder aria-hidden="true" />
-                            ) : (
-                              <TbFile aria-hidden="true" />
-                            )}
-                            <span>{item.name}</span>
-                          </li>
-                        )}
-                      </For>
-                    </ul>
-                  </details>
-                  <For
-                    each={[
-                      ["overwrite", "overwrite_existing"],
-                      ["skip", "skip_existing"],
-                      ["merge", "merge"],
-                    ]}
+    <>
+      <Show when={shortcuts()}>
+        {(actions) => (
+          <div class="storage-shortcuts">
+            <nav id="met-data-footer-nav" aria-label="MeT-Data">
+              <For each={actions().links}>
+                {(link) => (
+                  <button
+                    type="button"
+                    class="drive-action"
+                    aria-current={link.active ? "page" : undefined}
+                    onClick={() => !link.active && to(encodePath(link.path))}
                   >
-                    {([value, key]) => (
-                      <Checkbox
-                        checked={policy() === value}
-                        disabled={
-                          busy() ||
-                          (value === "merge" && entry().mode === "move")
-                        }
-                        onChange={(e) =>
-                          setPolicy(e.currentTarget.checked ? value : "default")
-                        }
-                      >
-                        {t("home.conflict_policy." + key)}
-                      </Checkbox>
-                    )}
-                  </For>
-                  <Checkbox
-                    disabled={busy() || entry().items.some((o) => o.directory)}
-                    checked={followSeed()}
-                    onChange={(e) => setFollowSeed(e.currentTarget.checked)}
-                  >
-                    {t("home.toolbar.follow_seed")}
-                  </Checkbox>
-                </ModalBody>
-                <ModalFooter gap="$2">
-                  <Button
-                    disabled={busy()}
-                    colorScheme="neutral"
-                    onClick={dismiss}
-                  >
-                    {t("global.cancel")}
-                  </Button>
-                  <Button loading={busy()} onClick={paste}>
-                    {t("global.confirm")}
-                  </Button>
-                </ModalFooter>
-              </ModalContent>
-            </Modal>
-            <button
-              class="drive-action primary"
-              disabled={!canPaste()}
-              onClick={requestPaste}
+                    {link.label}
+                  </button>
+                )}
+              </For>
+            </nav>
+            <Show
+              when={available() && userCan("copy") && selectedObjs().length > 0}
             >
-              <TbClipboardCheck />
-              {t("home.workspace.paste")}
-            </button>
-            <button
-              class="clipboard-clear"
-              disabled={busy()}
-              aria-label={t("home.workspace.clear_clipboard")}
-              onClick={() => setClip(undefined)}
-            >
-              <TbX />
-            </button>
+              <button
+                id="met-data-copy-button"
+                class="drive-action primary"
+                type="button"
+                disabled={busy()}
+                onClick={quickCopy}
+              >
+                <TbClipboard />
+                {actions().copyLabel(selectedObjs().length)}
+              </button>
+            </Show>
           </div>
-        </section>
-      )}
-    </Show>
+        )}
+      </Show>
+      <Show when={clip()}>
+        {(entry) => (
+          <section
+            class="file-clipboard"
+            aria-label={t("home.workspace.clipboard")}
+          >
+            <div class="clipboard-summary" role="status">
+              {entry().mode === "move" ? <TbScissors /> : <TbClipboard />}
+              <span>
+                {t(
+                  entry().mode === "move"
+                    ? "home.workspace.cut_items"
+                    : "home.workspace.copied_items",
+                  { count: entry().items.length },
+                )}
+              </span>
+              <small title={entry().source}>{entry().source}</small>
+            </div>
+            <div class="clipboard-controls">
+              <Modal opened={!!destination()} onClose={dismiss}>
+                <ModalOverlay />
+                <ModalContent>
+                  <ModalHeader>{t("home.workspace.paste_options")}</ModalHeader>
+                  <ModalBody display="grid" gap="$3">
+                    <p style={{ "overflow-wrap": "anywhere" }}>
+                      {t("home.workspace.paste_destination", {
+                        count: entry().items.length,
+                      })}{" "}
+                      <strong>{destination()}</strong>
+                    </p>
+                    <details class="paste-file-list">
+                      <summary>
+                        <TbChevronRight aria-hidden="true" />
+                        {t("home.workspace.paste_file_list")}
+                      </summary>
+                      <ul>
+                        <For each={entry().items}>
+                          {(item) => (
+                            <li>
+                              {item.directory ? (
+                                <TbFolder aria-hidden="true" />
+                              ) : (
+                                <TbFile aria-hidden="true" />
+                              )}
+                              <span>{item.name}</span>
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </details>
+                    <For
+                      each={[
+                        ["overwrite", "overwrite_existing"],
+                        ["skip", "skip_existing"],
+                        ["merge", "merge"],
+                      ]}
+                    >
+                      {([value, key]) => (
+                        <Checkbox
+                          checked={policy() === value}
+                          disabled={
+                            busy() ||
+                            (value === "merge" && entry().mode === "move")
+                          }
+                          onChange={(e) =>
+                            setPolicy(
+                              e.currentTarget.checked ? value : "default",
+                            )
+                          }
+                        >
+                          {t("home.conflict_policy." + key)}
+                        </Checkbox>
+                      )}
+                    </For>
+                    <Checkbox
+                      disabled={
+                        busy() || entry().items.some((o) => o.directory)
+                      }
+                      checked={followSeed()}
+                      onChange={(e) => setFollowSeed(e.currentTarget.checked)}
+                    >
+                      {t("home.toolbar.follow_seed")}
+                    </Checkbox>
+                  </ModalBody>
+                  <ModalFooter gap="$2">
+                    <Button
+                      disabled={busy()}
+                      colorScheme="neutral"
+                      onClick={dismiss}
+                    >
+                      {t("global.cancel")}
+                    </Button>
+                    <Button loading={busy()} onClick={paste}>
+                      {t("global.confirm")}
+                    </Button>
+                  </ModalFooter>
+                </ModalContent>
+              </Modal>
+              <button
+                class="drive-action primary"
+                disabled={!canPaste()}
+                onClick={requestPaste}
+              >
+                <TbClipboardCheck />
+                {t("home.workspace.paste")}
+              </button>
+              <button
+                class="clipboard-clear"
+                disabled={busy()}
+                aria-label={t("home.workspace.clear_clipboard")}
+                onClick={() => setClip(undefined)}
+              >
+                <TbX />
+              </button>
+            </div>
+          </section>
+        )}
+      </Show>
+    </>
   )
 }
