@@ -1,19 +1,29 @@
 import {
+  Box,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbProps,
   BreadcrumbSeparator,
 } from "@hope-ui/solid"
-import { Link } from "@solidjs/router"
-import { createMemo, For, Show } from "solid-js"
+import { Link, useLocation } from "@solidjs/router"
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  on,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js"
 import { usePath, useRouter, useT } from "~/hooks"
-import { TbHome, TbShare } from "solid-icons/tb"
+import { TbArrowRight, TbHome, TbShare } from "solid-icons/tb"
 import { local } from "~/store"
 import { encodePath, hoverColor, joinBase } from "~/utils"
 
 export const Nav = () => {
-  const { pathname, isShare } = useRouter()
+  const { pathname, isShare, to } = useRouter()
   const paths = createMemo(() => {
     if (!isShare()) {
       return ["", ...pathname().split("/").filter(Boolean)]
@@ -24,6 +34,45 @@ export const Nav = () => {
   })
   const t = useT()
   const { setPathAs } = usePath()
+
+  const location = useLocation()
+  const [editing, setEditing] = createSignal(false)
+  let pendingClick: number | undefined
+  const cancelClick = () => window.clearTimeout(pendingClick)
+  onCleanup(cancelClick)
+  createEffect(
+    on(
+      () => [pathname(), location.search, location.state],
+      () => {
+        cancelClick()
+        setEditing(false)
+      },
+    ),
+  )
+
+  // A double click on a parent must not follow the first click's link.
+  const followLink = (event: MouseEvent) => {
+    if (
+      event.button !== 0 ||
+      !event.detail ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.defaultPrevented
+    )
+      return
+    const link = (event.target as Element).closest<HTMLAnchorElement>(
+      "a.nav-link",
+    )
+    if (!link) return
+    event.preventDefault()
+    cancelClick()
+    if (event.detail === 1) {
+      const href = link.pathname
+      pendingClick = window.setTimeout(() => to(href, true), 300)
+    }
+  }
 
   const stickyProps = createMemo<BreadcrumbProps>(() => {
     switch (local["position_of_header_navbar"]) {
@@ -36,15 +85,94 @@ export const Nav = () => {
     }
   })
 
-  return (
-    <Breadcrumb {...stickyProps} background="$background" class="nav" w="$full">
+  const PathEditor = () => {
+    let input!: HTMLInputElement
+    const root = isShare() ? pathname().split("/").slice(0, 3).join("/") : ""
+    onMount(() => {
+      input.focus()
+      input.select()
+    })
+    const submit = (event: SubmitEvent) => {
+      event.preventDefault()
+      const parts: string[] = []
+      for (const part of input.value.split("/")) {
+        if (part === "..") parts.pop()
+        else if (part && part !== ".") parts.push(part)
+      }
+      const target = root + (parts.length ? "/" + parts.join("/") : "") || "/"
+      setEditing(false)
+      if (target !== pathname()) to(encodePath(target))
+    }
+    return (
+      <Box
+        as="form"
+        {...stickyProps}
+        class="nav path-editor"
+        w="$full"
+        onSubmit={submit}
+        onFocusOut={(event: FocusEvent) => {
+          if (
+            !(event.currentTarget as HTMLElement).contains(
+              event.relatedTarget as Node | null,
+            )
+          )
+            setEditing(false)
+        }}
+        onKeyDown={(event: KeyboardEvent) => {
+          event.stopPropagation()
+          if (!event.isComposing && event.key === "Escape") {
+            event.preventDefault()
+            setEditing(false)
+          }
+        }}
+      >
+        <input
+          ref={input}
+          value={pathname().slice(root.length) || "/"}
+          aria-label={t("metas.path")}
+          autocomplete="off"
+          spellcheck={false}
+          required
+          enterkeyhint="go"
+        />
+        <button
+          type="submit"
+          aria-label={t("global.confirm")}
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          <TbArrowRight />
+        </button>
+      </Box>
+    )
+  }
+  const Breadcrumbs = () => (
+    <Breadcrumb
+      {...stickyProps}
+      background="$background"
+      class="nav"
+      w="$full"
+      onClick={followLink}
+      onDblClick={(event: MouseEvent) => {
+        if (
+          event.button !== 0 ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return
+        event.preventDefault()
+        cancelClick()
+        setEditing(true)
+      }}
+    >
       <For each={paths()}>
         {(name, i) => {
           const isLast = createMemo(() => i() === paths().length - 1)
-          const path = paths()
-            .slice(0, i() + 1)
-            .join("/")
-          const href = encodePath(path)
+          const path = () =>
+            paths()
+              .slice(0, i() + 1)
+              .join("/")
           let text = () => name
           if (!isShare() && text() === "") {
             text = () => t("manage.sidemenu.home")
@@ -55,6 +183,7 @@ export const Nav = () => {
             <BreadcrumbItem class="nav-item">
               <BreadcrumbLink
                 class="nav-link"
+                data-move-path={path() || "/"}
                 css={{
                   wordBreak: "break-all",
                 }}
@@ -66,9 +195,9 @@ export const Nav = () => {
                 rounded="$lg"
                 currentPage={isLast()}
                 as={isLast() ? undefined : Link}
-                href={joinBase(href)}
+                href={joinBase(encodePath(path()))}
                 onMouseEnter={() => {
-                  if (!isLast()) setPathAs(path)
+                  if (!isLast()) setPathAs(path())
                 }}
               >
                 <Show when={i() === 0}>
@@ -88,5 +217,10 @@ export const Nav = () => {
         }}
       </For>
     </Breadcrumb>
+  )
+  return (
+    <Show when={editing()} fallback={<Breadcrumbs />}>
+      <PathEditor />
+    </Show>
   )
 }

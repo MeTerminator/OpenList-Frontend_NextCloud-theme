@@ -12,9 +12,18 @@ import {
   selectAll,
   selectedObjs,
   selectIndex,
+  userCan,
+  State,
 } from "~/store"
 import { isMobile } from "~/utils/compatibility"
 import { StoreObj } from "~/types"
+
+export const canDragItem = (obj: StoreObj) =>
+  !isMobile &&
+  !!obj.selected &&
+  objStore.state === State.Folder &&
+  !!objStore.write &&
+  userCan("move")
 
 let selectedCache: StoreObj[] | null = null
 
@@ -65,6 +74,17 @@ export function useSelectWithMouse() {
         if ((event?.target as Element)?.closest("button, input, label"))
           return false
         saveSelectionCache()
+        // Let native drag start without replacing the current selection.
+        const mouse = event as MouseEvent
+        if (
+          (mouse?.target as Element)?.closest(
+            '.viselect-item[draggable="true"]',
+          ) &&
+          !mouse.ctrlKey &&
+          !mouse.metaKey &&
+          !mouse.shiftKey
+        )
+          return false
         selection.clearSelection(true, true)
         selection.select(".viselect-item.selected", true)
       })

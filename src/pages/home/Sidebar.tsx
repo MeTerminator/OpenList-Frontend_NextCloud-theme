@@ -7,7 +7,7 @@ import {
   TbShare,
   TbRefresh,
 } from "solid-icons/tb"
-import { useRouter, useT, useUtil } from "~/hooks"
+import { useFileTabs, useRouter, useT, useUtil } from "~/hooks"
 import { me, password } from "~/store"
 import { Obj, UserMethods } from "~/types"
 import { bus, fsList, pathJoin } from "~/utils"
@@ -69,7 +69,11 @@ function TreeNode(props: {
   })
   return (
     <li>
-      <div class="tree-row" classList={{ current: pathname() === props.path }}>
+      <div
+        class="tree-row"
+        data-move-path={directory() ? props.path : undefined}
+        classList={{ current: pathname() === props.path }}
+      >
         <Show when={directory()} fallback={<span class="tree-indent" />}>
           <button
             class="tree-toggle"
@@ -156,8 +160,9 @@ export function Sidebar(props: { root: string }) {
   const { isShare, to } = useRouter()
   const [mobileOpen, setMobileOpen] = createSignal(false)
   const [version, setVersion] = createSignal(1)
+  const { openPath } = useFileTabs()
   const openTab = (path: string, reuse = false) => {
-    bus.emit("open-file-tab", { path, reuse })
+    openPath(path, reuse ? "reuse" : "new")
     setMobileOpen(false)
   }
   const rootLabel = () =>
@@ -176,7 +181,10 @@ export function Sidebar(props: { root: string }) {
         </button>
         <div id="file-sidebar-content" classList={{ open: mobileOpen() }}>
           <nav>
-            <button onClick={() => openTab(props.root, true)}>
+            <button
+              data-move-path={props.root}
+              onClick={() => openTab(props.root, true)}
+            >
               <TbFolder />
               {rootLabel()}
             </button>

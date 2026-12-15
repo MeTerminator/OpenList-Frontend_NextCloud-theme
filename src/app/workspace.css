@@ -122,6 +122,42 @@ header.cloud-header {
   background: var(--sheet);
   font-size: 14px;
 }
+.drive-content .nav:not(.path-editor) {
+  cursor: text;
+  user-select: none;
+}
+.drive-content .path-editor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.path-editor input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+}
+.path-editor button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--accent);
+  cursor: pointer;
+}
+.path-editor button:hover {
+  background: var(--accent);
+  color: var(--sheet);
+}
 .drive-tools {
   display: flex;
   justify-content: space-between;
@@ -1216,4 +1252,26 @@ body
   color: var(--accent);
   background: var(--tint);
   font-weight: 600;
+}
+
+.file-workspace .viselect-container .viselect-item[draggable="true"] {
+  -webkit-user-drag: element;
+  cursor: grab;
+}
+.file-workspace .file-move-target {
+  background: var(--selection-bg) !important;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.file-move-badge {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  padding: 6px 12px;
+  color: white;
+  background: #006da7;
+  border-radius: 8px;
+  font-weight: 600;
+  pointer-events: none;
 }

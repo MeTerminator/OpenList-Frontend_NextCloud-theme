@@ -2,6 +2,7 @@
 import { Router } from "@solidjs/router"
 import { render } from "solid-js/web"
 
+import { fileTabIntegration } from "./utils/fileTabHistory"
 import { Index } from "./app"
 
 declare global {
@@ -19,7 +20,7 @@ declare module "solid-js" {
 
 render(
   () => (
-    <Router>
+    <Router source={fileTabIntegration()}>
       <Index />
     </Router>
   ),

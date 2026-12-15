@@ -30,7 +30,7 @@ import {
   nearlyFull,
 } from "~/utils"
 import { FileGlyph } from "./FileGlyph"
-import { ItemCheckbox, useSelectWithMouse } from "./helper"
+import { canDragItem, ItemCheckbox, useSelectWithMouse } from "./helper"
 
 export interface Col {
   name: OrderBy
@@ -81,6 +81,7 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
         classList={{ selected: !!props.obj.selected }}
         class="list-item viselect-item"
         data-index={props.index}
+        draggable={canDragItem(props.obj)}
         w="$full"
         p="$2"
         rounded="$lg"

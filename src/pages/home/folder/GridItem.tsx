@@ -8,7 +8,7 @@ import { checkboxOpen, local, selectIndex } from "~/store"
 import { ObjType, StoreObj } from "~/types"
 import { bus, hoverColor } from "~/utils"
 import { FileGlyph } from "./FileGlyph"
-import { ItemCheckbox, useSelectWithMouse } from "./helper"
+import { canDragItem, ItemCheckbox, useSelectWithMouse } from "./helper"
 
 export const GridItem = (props: { obj: StoreObj; index: number }) => {
   const { isHide } = useUtil()
@@ -47,6 +47,7 @@ export const GridItem = (props: { obj: StoreObj; index: number }) => {
         classList={{ selected: !!props.obj.selected }}
         class="grid-item viselect-item"
         data-index={props.index}
+        draggable={canDragItem(props.obj)}
         w="$full"
         p="$1"
         spacing="$1"

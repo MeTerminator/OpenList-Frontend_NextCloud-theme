@@ -40,15 +40,21 @@ export const recordHistory = (path: string, page?: number) => {
   console.log(`record history: [${key}]`)
 }
 
-export const recoverHistory = async (path: string, page?: number) => {
+export const recoverHistory = async (
+  path: string,
+  page: number | undefined,
+  isCurrent: () => boolean,
+) => {
   const key = getHistoryKey(path, page)
   const history = HistoryMap.get(key)
   if (!history) return
   setGlobalPage(history.page)
   shouldKeepState() || ObjStore.setState(State.Initial)
   await waitForNextFrame()
+  if (!isCurrent()) return
   ObjStore.set(JSON.parse(JSON.stringify(history.obj)))
   await waitForNextFrame()
+  if (!isCurrent()) return
   workspaceScroller().scroll({ top: history.scroll })
 }
 

@@ -17,6 +17,7 @@ import {
   TbScissors,
   TbX,
 } from "solid-icons/tb"
+import { useDragMove, type Transfer } from "./useDragMove"
 import { workspaceHook } from "./workspaceHook"
 import {
   For,
@@ -37,13 +38,8 @@ import {
   fsMove,
   handleRespWithNotifySuccess,
   pathJoin,
+  standardizePath,
 } from "~/utils"
-
-type Transfer = {
-  mode: "copy" | "move"
-  source: string
-  items: { name: string; directory: boolean }[]
-}
 
 export function FileClipboard() {
   const t = useT()
@@ -71,7 +67,12 @@ export function FileClipboard() {
     !isShare() &&
     objStore.state === State.Folder &&
     !objStore.err &&
-    objStore.write
+    !!objStore.write
+  const snapshot = (mode: Transfer["mode"]): Transfer => ({
+    mode,
+    source: standardizePath(directory()),
+    items: selectedObjs().map((o) => ({ name: o.name, directory: o.is_dir })),
+  })
   const stage = (mode: Transfer["mode"]) => {
     if (
       (!available() && (isShare() || objStore.state !== State.File)) ||
@@ -80,17 +81,13 @@ export function FileClipboard() {
       !selectedObjs().length
     )
       return false
-    setClip({
-      mode,
-      source: directory(),
-      items: selectedObjs().map((o) => ({ name: o.name, directory: o.is_dir })),
-    })
+    setClip(snapshot(mode))
     setPolicy("default")
     setFollowSeed(false)
     return true
   }
   const invalidTarget = (entry: Transfer, target: string) =>
-    entry.source === target ||
+    entry.source === standardizePath(target) ||
     entry.items.some((o) => {
       const child = pathJoin(entry.source, o.name)
       return o.directory && (target === child || target.startsWith(child + "/"))
@@ -120,41 +117,59 @@ export function FileClipboard() {
       target !== pathname() &&
       !(
         entry.mode === "copy" &&
-        entry.source === pathname() &&
+        entry.source === standardizePath(pathname()) &&
         target === shortcuts()?.target
       )
     )
       return
+    return transfer(entry, target, { conflict: policy(), follow: followSeed() })
+  }
+  const transfer = async (
+    entry: Transfer,
+    target: string,
+    pasteOptions?: { conflict: string; follow: boolean },
+  ) => {
+    const { conflict = "default", follow = false } = pasteOptions ?? {}
     const names = entry.items.map((o) => o.name)
     const args = [
       entry.source,
       target,
       names,
-      policy() === "overwrite",
-      policy() === "skip",
+      conflict === "overwrite",
+      conflict === "skip",
     ] as const
     setBusy(true)
     try {
       const result =
         entry.mode === "move"
-          ? await fsMove(...args, followSeed())
-          : await fsCopy(...args, policy() === "merge", followSeed())
+          ? await fsMove(...args, follow)
+          : await fsCopy(...args, conflict === "merge", follow)
       handleRespWithNotifySuccess(result, () => {
         // An inactive tab or browser history entry may reference either directory.
         const directories = [target, entry.source].map((p) => encodePath(p))
         for (const key of HistoryMap.keys()) {
-          if (directories.includes(key.split("?")[0])) HistoryMap.delete(key)
+          if (directories.includes(standardizePath(key.split("?")[0])))
+            HistoryMap.delete(key)
         }
         setDestination(undefined)
         bus.emit("tree-refresh", [target, entry.source])
-        if (entry.mode === "move") setClip(undefined)
-        if (mounted && [target, entry.source].includes(pathname()))
+        if (pasteOptions && entry.mode === "move") setClip(undefined)
+        if (
+          mounted &&
+          [target, entry.source].includes(standardizePath(pathname()))
+        )
           void refresh(undefined, true)
       })
     } finally {
       setBusy(false)
     }
   }
+  useDragMove({
+    enabled: () => available() && userCan("move") && !busy() && !destination(),
+    snapshot: () => snapshot("move"),
+    invalidTarget,
+    move: (entry, target) => void transfer(entry, target),
+  })
   const onTool = (name: string) => {
     if (name === "move" || name === "copy") stage(name)
   }

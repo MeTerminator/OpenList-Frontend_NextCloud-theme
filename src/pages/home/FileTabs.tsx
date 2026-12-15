@@ -3,34 +3,59 @@ import { useLocation, useNavigate } from "@solidjs/router"
 import { For, createEffect, createSignal, on, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { TbFolder, TbPlus, TbX } from "solid-icons/tb"
-import { useRouter, useT } from "~/hooks"
+import { setHistoryTab } from "~/utils/fileTabHistory"
+import { useFileTabs, useRouter, useT } from "~/hooks"
 import { bus, encodePath, joinBase, trimBase } from "~/utils"
+
+let sequence = Date.now()
 
 export const FileTabs = () => {
   const t = useT()
-  const location = useLocation()
+  const location = useLocation<{ fileTab: number }>()
   const navigate = useNavigate()
   const { pathname, isShare } = useRouter()
   const root = isShare() ? pathname().split("/").slice(0, 3).join("/") : "/"
   const url = () => location.pathname + location.search + location.hash
-  let sequence = 0
-  const [tabs, setTabs] = createStore([{ id: sequence, url: url() }])
+  const initial = ++sequence
+  const [tabs, setTabs] = createStore([{ id: initial, url: url() }])
   const [closing, setClosing] = createSignal<number[]>([])
   const liveTabs = () => tabs.filter((tab) => !closing().includes(tab.id))
-  const [active, setActive] = createSignal(sequence)
+  const [active, setActive] = createSignal(initial)
   const label = (href: string) => {
     const path = trimBase(decodeURIComponent(href.split(/[?#]/)[0]))
     return path === root
       ? t(isShare() ? "manage.sidemenu.shares" : "home.workspace.all_files")
       : path.split("/").filter(Boolean).pop()
   }
+  const { openPath } = useFileTabs()
+  window.OpenListTabs = { openPath }
+  setHistoryTab(initial)
+  history.replaceState({ ...history.state, fileTab: initial }, "")
+  onCleanup(() => {
+    setHistoryTab(undefined)
+    if (window.OpenListTabs?.openPath === openPath) delete window.OpenListTabs
+  })
+
   createEffect(
-    on(url, (value) => setTabs((tab) => tab.id === active(), "url", value)),
+    on([url, () => location.state?.fileTab], ([value, owner]) => {
+      // Back/forward must select the owning tab before updating its URL.
+      const tab = liveTabs().find((item) => item.id === owner)
+      const id = tab?.id ?? active()
+      setHistoryTab(id)
+      setActive(id)
+      setTabs((item) => item.id === id, "url", value)
+      if (tab) requestAnimationFrame(() => reveal(id))
+    }),
   )
-  const activate = (tab: { id: number; url: string }) => {
+  const activate = (tab: { id: number; url: string }, replace = false) => {
+    if (tab.id === active()) return
+    // Another click can arrive before the router commits this transition.
     setActive(tab.id)
-    if (tab.url !== url()) navigate(tab.url)
-    requestAnimationFrame(() => reveal(tab.id))
+    navigate(tab.url, {
+      state: { fileTab: tab.id },
+      replace: replace || tab.url === url(),
+      resolve: false,
+    })
   }
   const reveal = (id: number) =>
     document
@@ -53,7 +78,7 @@ export const FileTabs = () => {
       const existing = matches.find((tab) => tab.id === active()) ?? matches[0]
       if (existing) return activate(existing)
     }
-    add(joinBase(encodePath(path)))
+    add(joinBase(encodePath(path, true)))
   }
   bus.on("open-file-tab", openFolder)
   onCleanup(() => bus.off("open-file-tab", openFolder))
@@ -66,9 +91,11 @@ export const FileTabs = () => {
       ?.closest<HTMLElement>(".file-tab-track")
     const width = element?.getBoundingClientRect().width ?? 0
     setClosing((ids) => [...ids, id])
-    if (active() === id) activate(open[index + 1] ?? open[index - 1])
+    const next =
+      active() === id ? (open[index + 1] ?? open[index - 1]) : undefined
+    if (next) activate(next, true)
     document
-      .getElementById(`file-tab-${active()}`)
+      .getElementById(`file-tab-${next?.id ?? active()}`)
       ?.focus({ preventScroll: true })
     const remove = () => {
       setTabs(tabs.filter((tab) => tab.id !== id))
@@ -103,7 +130,7 @@ export const FileTabs = () => {
             <div
               class="file-tab-track"
               classList={{
-                entering: tab.id > 0,
+                entering: tab.id !== initial,
                 closing: closing().includes(tab.id),
               }}
               inert={closing().includes(tab.id)}
@@ -141,7 +168,9 @@ export const FileTabs = () => {
                       if (next === undefined) return
                       e.preventDefault()
                       activate(open[next])
-                      document.getElementById(`file-tab-${active()}`)?.focus()
+                      document
+                        .getElementById(`file-tab-${open[next].id}`)
+                        ?.focus()
                     }}
                   >
                     <TbFolder />

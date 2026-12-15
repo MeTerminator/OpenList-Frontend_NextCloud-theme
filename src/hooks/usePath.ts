@@ -27,6 +27,7 @@ import { useRouter } from "./useRouter"
 
 let first_fetch = true
 
+let navigationVersion = 0
 let cancelObj: Canceler
 let cancelList: Canceler
 
@@ -104,13 +105,14 @@ export const usePath = () => {
     rp?: boolean,
     force?: boolean,
   ) => {
+    const version = ++navigationVersion
     cancelObj?.()
     cancelList?.()
     retry_pass = rp ?? false
     ObjStore.setErr("")
     if (hasHistory(path, index)) {
       log(`handle [${getHistoryKey(path, index)}] from history`)
-      return recoverHistory(path, index)
+      return recoverHistory(path, index, () => version === navigationVersion)
     } else if (IsDirRecord[path]) {
       log(`handle [${getHistoryKey(path, index)}] as folder`)
       return handleFolder(path, index, undefined, undefined, force)
@@ -123,7 +125,9 @@ export const usePath = () => {
   // handle enter obj that don't know if it is dir or file
   const handleObj = async (path: string, index?: number) => {
     shouldKeepState() || ObjStore.setState(State.FetchingObj)
+    const version = navigationVersion
     const resp = await getObj(path)
+    if (version !== navigationVersion) return
     let folderRequest: Promise<void> | undefined
     handleRespWithoutNotify(
       resp,
@@ -163,7 +167,9 @@ export const usePath = () => {
     }
     if (!onlyList && !shouldKeepState())
       ObjStore.setState(append ? State.FetchingMore : State.FetchingObjs)
+    const version = navigationVersion
     const resp = await getObjs({ path, index, size, force })
+    if (version !== navigationVersion) return
     handleRespWithoutNotify(
       resp,
       (data) => {
@@ -230,19 +236,23 @@ export const usePath = () => {
       const path = pathname()
       const scroll = workspaceScroller().scrollTop
       clearHistory(path, globalPage)
-      if (
-        pagination.type === "load_more" ||
-        pagination.type === "auto_load_more"
+      const incremental =
+        pagination.type === "load_more" || pagination.type === "auto_load_more"
+      const page = globalPage
+      if (incremental) resetGlobalPage()
+      const loading = handlePathChange(path, globalPage, retry_pass, force)
+      const version = navigationVersion
+      await loading
+      while (
+        incremental &&
+        version === navigationVersion &&
+        globalPage < page
       ) {
-        const page = globalPage
-        resetGlobalPage()
-        await handlePathChange(path, globalPage, retry_pass, force)
-        while (globalPage < page) {
-          await loadMore()
-        }
-      } else {
-        await handlePathChange(path, globalPage, retry_pass, force)
+        const previous = globalPage
+        await loadMore()
+        if (globalPage <= previous) break
       }
+      if (version !== navigationVersion) return
       workspaceScroller().scroll({ top: scroll, behavior: "smooth" })
     },
     loadMore,
