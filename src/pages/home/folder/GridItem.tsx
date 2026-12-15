@@ -3,10 +3,10 @@ import { Motion } from "solid-motionone"
 import { useContextMenu } from "solid-contextmenu"
 import { batch, createMemo, Show } from "solid-js"
 import { CenterLoading, LinkWithPush, ImageWithError } from "~/components"
-import { usePath, useRouter, useUtil } from "~/hooks"
+import { folderTabEvents, usePath, useRouter, useUtil } from "~/hooks"
 import { checkboxOpen, local, selectIndex } from "~/store"
 import { ObjType, StoreObj } from "~/types"
-import { bus, hoverColor } from "~/utils"
+import { bus, hoverColor, pathJoin } from "~/utils"
 import { FileGlyph } from "./FileGlyph"
 import { canDragItem, ItemCheckbox, useSelectWithMouse } from "./helper"
 
@@ -31,7 +31,7 @@ export const GridItem = (props: { obj: StoreObj; index: number }) => {
     />
   )
   const { show } = useContextMenu({ id: 1 })
-  const { pushHref, to } = useRouter()
+  const { pathname, pushHref, to } = useRouter()
   const { openWithDoubleClick, toggleWithClick, restoreSelectionCache } =
     useSelectWithMouse()
   return (
@@ -59,6 +59,9 @@ export const GridItem = (props: { obj: StoreObj; index: number }) => {
         }}
         as={LinkWithPush}
         href={props.obj.name}
+        {...folderTabEvents(() =>
+          props.obj.is_dir ? pathJoin(pathname(), props.obj.name) : undefined,
+        )}
         cursor={
           openWithDoubleClick() || toggleWithClick() ? "default" : "pointer"
         }

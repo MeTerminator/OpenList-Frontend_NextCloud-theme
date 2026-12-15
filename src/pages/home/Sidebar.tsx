@@ -7,7 +7,7 @@ import {
   TbShare,
   TbRefresh,
 } from "solid-icons/tb"
-import { useFileTabs, useRouter, useT, useUtil } from "~/hooks"
+import { folderTabEvents, useFileTabs, useRouter, useT, useUtil } from "~/hooks"
 import { me, password } from "~/store"
 import { Obj, UserMethods } from "~/types"
 import { bus, fsList, pathJoin } from "~/utils"
@@ -183,6 +183,7 @@ export function Sidebar(props: { root: string }) {
           <nav>
             <button
               data-move-path={props.root}
+              {...folderTabEvents(() => props.root)}
               onClick={() => openTab(props.root, true)}
             >
               <TbFolder />

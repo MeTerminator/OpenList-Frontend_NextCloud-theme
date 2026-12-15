@@ -32,7 +32,7 @@ import {
   Paginator,
   SelectWrapper,
 } from "~/components"
-import { useFetch, usePath, useRouter, useT } from "~/hooks"
+import { folderTabEvents, useFetch, usePath, useRouter, useT } from "~/hooks"
 import { getMainColor, me, password } from "~/store"
 import { SearchNode } from "~/types"
 import {
@@ -138,6 +138,9 @@ const SearchResult = (props: { node: SearchNode; keywords: string }) => {
       cursor="pointer"
       px="$2"
       as={LinkWithBase}
+      {...folderTabEvents(() =>
+        props.node.is_dir ? props.node.path : undefined,
+      )}
       href={`${encodePath(props.node.path)}?from=search`}
       onMouseEnter={() => {
         setPathAs(props.node.path, props.node.is_dir)

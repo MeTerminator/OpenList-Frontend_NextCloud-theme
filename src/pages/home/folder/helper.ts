@@ -71,6 +71,7 @@ export function useSelectWithMouse() {
         selectables: [".viselect-item"],
       })
       selection.on("beforestart", ({ event }) => {
+        if ((event as MouseEvent)?.button === 1) return false
         if ((event?.target as Element)?.closest("button, input, label"))
           return false
         saveSelectionCache()

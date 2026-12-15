@@ -10,7 +10,7 @@ import { Motion } from "solid-motionone"
 import { useContextMenu } from "solid-contextmenu"
 import { Show } from "solid-js"
 import { LinkWithPush } from "~/components"
-import { usePath, useRouter, useUtil, useT } from "~/hooks"
+import { folderTabEvents, usePath, useRouter, useUtil, useT } from "~/hooks"
 import {
   checkboxOpen,
   getSettingBool,
@@ -21,6 +21,7 @@ import {
 import { MountDetails, ObjType, StoreObj } from "~/types"
 import {
   bus,
+  pathJoin,
   formatDate,
   getFileSize,
   hoverColor,
@@ -52,7 +53,7 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
   }
   const { setPathAs } = usePath()
   const { show } = useContextMenu({ id: 1 })
-  const { pushHref, to } = useRouter()
+  const { pathname, pushHref, to } = useRouter()
   const { openWithDoubleClick, toggleWithClick, restoreSelectionCache } =
     useSelectWithMouse()
   const openMenu = (event: MouseEvent) => {
@@ -91,6 +92,9 @@ export const ListItem = (props: { obj: StoreObj; index: number }) => {
         }}
         as={LinkWithPush}
         href={props.obj.name}
+        {...folderTabEvents(() =>
+          props.obj.is_dir ? pathJoin(pathname(), props.obj.name) : undefined,
+        )}
         cursor={
           openWithDoubleClick() || toggleWithClick() ? "default" : "pointer"
         }

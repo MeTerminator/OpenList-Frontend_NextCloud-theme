@@ -18,7 +18,7 @@ export function Readme(props: {
       isShare() ||
       readme() !== objStore[props.fromMeta] ||
       event.defaultPrevented ||
-      event.button !== 0 ||
+      (event.button !== 0 && event.button !== 1) ||
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
@@ -47,7 +47,8 @@ export function Readme(props: {
     }
     // Keep direct downloads, API endpoints and non-file routes native.
     if (/^\/(?:@|(?:api|d|p|dav|static)(?:\/|$))/.test(path)) return
-    if (openPath(path)) event.preventDefault()
+    if (openPath(path, event.button === 1 ? "new" : "current"))
+      event.preventDefault()
   }
   const readme = createMemo(
     on(
@@ -94,6 +95,7 @@ export function Readme(props: {
     <Show when={getSettingBool("readme_autorender") && readme()}>
       <Box
         onClick={openLink}
+        on:auxclick={openLink}
         w="$full"
         rounded="$xl"
         p="$4"

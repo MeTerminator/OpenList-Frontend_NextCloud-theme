@@ -17,9 +17,9 @@ import {
   onMount,
   Show,
 } from "solid-js"
-import { usePath, useRouter, useT } from "~/hooks"
+import { folderTabEvents, usePath, useRouter, useT } from "~/hooks"
 import { TbArrowRight, TbHome, TbShare } from "solid-icons/tb"
-import { local } from "~/store"
+import { local, objStore, State } from "~/store"
 import { encodePath, hoverColor, joinBase } from "~/utils"
 
 export const Nav = () => {
@@ -184,6 +184,10 @@ export const Nav = () => {
               <BreadcrumbLink
                 class="nav-link"
                 data-move-path={path() || "/"}
+                {...folderTabEvents(() => {
+                  if (isLast() && objStore.state !== State.Folder) return
+                  return isShare() ? "/" + path() : path() || "/"
+                })}
                 css={{
                   wordBreak: "break-all",
                 }}
