@@ -11,6 +11,8 @@ import { folderTabEvents, useFileTabs, useRouter, useT, useUtil } from "~/hooks"
 import { me, password } from "~/store"
 import { Obj, UserMethods } from "~/types"
 import { bus, fsList, pathJoin } from "~/utils"
+import { WorkspaceBrand } from "~/components/WorkspaceBrand"
+import { WorkspaceSearch } from "./header/Header"
 import { FileGlyph } from "./folder/FileGlyph"
 
 function TreeNode(props: {
@@ -170,15 +172,18 @@ export function Sidebar(props: { root: string }) {
   return (
     <aside class="sidebar-column" aria-label={t("home.workspace.navigation")}>
       <div class="file-sidebar">
-        <button
-          class="sidebar-mobile"
-          aria-expanded={mobileOpen()}
-          aria-controls="file-sidebar-content"
-          onClick={() => setMobileOpen(!mobileOpen())}
-        >
-          <TbFolders />
-          {t("home.workspace.file_tree")}
-        </button>
+        <div class="sidebar-identity">
+          <WorkspaceBrand href={props.root} />
+          <button
+            class="sidebar-mobile"
+            aria-expanded={mobileOpen()}
+            aria-controls="file-sidebar-content"
+            onClick={() => setMobileOpen(!mobileOpen())}
+          >
+            <TbFolders />
+            {t("home.workspace.file_tree")}
+          </button>
+        </div>
         <div id="file-sidebar-content" classList={{ open: mobileOpen() }}>
           <nav>
             <button
@@ -204,6 +209,7 @@ export function Sidebar(props: { root: string }) {
               <TbSettings />
               {t("home.footer.manage")}
             </button>
+            <WorkspaceSearch />
           </nav>
           <div class="tree-heading">
             <strong>{t("home.workspace.file_tree")}</strong>

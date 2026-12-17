@@ -20,7 +20,9 @@ const Index = () => {
   }
   return (
     <div class="cloud-shell file-workspace">
-      <Header />
+      <Show when={isShare()}>
+        <Header />
+      </Show>
       <Toolbar />
       <div class="drive-frame" classList={{ "shared-workspace": isShare() }}>
         <Show when={scope()} keyed>

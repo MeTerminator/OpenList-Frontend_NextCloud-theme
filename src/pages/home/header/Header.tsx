@@ -11,6 +11,27 @@ import { bus } from "~/utils"
 import { isMac } from "~/utils/compatibility"
 import "~/app/workspace.css"
 
+export const WorkspaceSearch = () => {
+  const t = useT()
+  return (
+    <Show
+      when={
+        objStore.state === State.Folder && getSetting("search_index") !== "none"
+      }
+    >
+      <button
+        class="cloud-search"
+        onClick={() => bus.emit("tool", "search")}
+        aria-label={t("home.search.search")}
+      >
+        <TbSearch />
+        <span>{t("home.search.search")}</span>
+        <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+      </button>
+    </Show>
+  )
+}
+
 export const Header = (props: { flush?: boolean } = {}) => {
   const t = useT()
   const { pathname, isShare } = useRouter()
@@ -28,22 +49,8 @@ export const Header = (props: { flush?: boolean } = {}) => {
         href={isShare() ? pathname().split("/").slice(0, 3).join("/") : "/"}
       />
       <div class="cloud-header-actions">
-        <Show
-          when={
-            !props.flush &&
-            objStore.state === State.Folder &&
-            getSetting("search_index") !== "none"
-          }
-        >
-          <button
-            class="cloud-search"
-            onClick={() => bus.emit("tool", "search")}
-            aria-label={t("home.search.search")}
-          >
-            <TbSearch />
-            <span>{t("home.search.search")}</span>
-            <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
-          </button>
+        <Show when={!props.flush}>
+          <WorkspaceSearch />
         </Show>
         <Show when={workspaceHook()?.website}>
           {(site) => (

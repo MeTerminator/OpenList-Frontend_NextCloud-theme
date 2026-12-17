@@ -722,6 +722,15 @@ body
   max-height: calc(100dvh - 80px);
   overflow: auto;
 }
+.sidebar-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-identity .cloud-brand {
+  color: var(--ink);
+  padding: 6px 10px 12px;
+}
 .file-sidebar button {
   display: inline-flex;
   align-items: center;
@@ -748,6 +757,30 @@ body
 .file-sidebar nav button {
   padding: 8px 10px;
   font-weight: 550;
+}
+.file-sidebar nav .cloud-search {
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 0 10px;
+  background: var(--desk);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.file-sidebar nav .cloud-search:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.file-sidebar .cloud-search span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.file-sidebar .cloud-search kbd {
+  white-space: nowrap;
 }
 .file-sidebar svg {
   flex-shrink: 0;
@@ -816,6 +849,14 @@ body
     padding: 4px 8px;
     border-radius: 12px;
     max-height: 55dvh;
+  }
+  .sidebar-identity .cloud-brand {
+    padding: 2px 8px;
+    font-size: 17px;
+  }
+  .sidebar-identity .cloud-brand img {
+    max-height: 26px;
+    max-width: 64px;
   }
   .file-sidebar .sidebar-mobile {
     display: flex;
