@@ -20,6 +20,7 @@ import { Readme } from "./Readme"
 import { FileClipboard } from "./FileClipboard"
 
 export const Body = () => {
+  let listHeader!: HTMLDivElement
   const t = useT()
   const { pathname, isShare, to } = useRouter()
   const { refresh } = usePath()
@@ -47,12 +48,10 @@ export const Body = () => {
   }
   return (
     <main
-      id="file-workspace-panel"
       class="body drive-content"
       classList={{ "drive-preview": objStore.state === State.File }}
       onDragOver={dragUpload}
     >
-      <Readme files={["header.md", "top.md", "index.md"]} fromMeta="header" />
       <Nav />
       <div class="drive-tools">
         <div class="drive-location">
@@ -139,12 +138,16 @@ export const Body = () => {
       <Show when={!isShare()}>
         <FileClipboard />
       </Show>
-      <Obj />
-      <ContextMenu />
-      <Readme
-        files={["readme.md", "footer.md", "bottom.md"]}
-        fromMeta="readme"
-      />
+      <div class="list drive-list-header" ref={listHeader} />
+      <div id="file-workspace-panel">
+        <Readme files={["header.md", "top.md", "index.md"]} fromMeta="header" />
+        <Obj listHeader={listHeader} />
+        <ContextMenu />
+        <Readme
+          files={["readme.md", "footer.md", "bottom.md"]}
+          fromMeta="readme"
+        />
+      </div>
     </main>
   )
 }

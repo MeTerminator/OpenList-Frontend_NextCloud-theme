@@ -1,3 +1,4 @@
+import { Portal } from "solid-js/web"
 import { TbArrowDown, TbArrowUp, TbFolder } from "solid-icons/tb"
 import { HStack, VStack, Text } from "@hope-ui/solid"
 import { batch, createEffect, createSignal, For, Show, onMount } from "solid-js"
@@ -119,7 +120,7 @@ export const ListTitle = (props: {
   )
 }
 
-const ListLayout = () => {
+const ListLayout = (props: { listHeader: HTMLElement }) => {
   const t = useT()
   const { pathname } = useRouter()
 
@@ -147,11 +148,13 @@ const ListLayout = () => {
       w="$full"
       spacing="$1"
     >
-      <ListTitle
-        sortCallback={sortObjs}
-        initialOrder={initialOrder()}
-        initialReverse={initialReverse()}
-      />
+      <Portal mount={props.listHeader}>
+        <ListTitle
+          sortCallback={sortObjs}
+          initialOrder={initialOrder()}
+          initialReverse={initialReverse()}
+        />
+      </Portal>
       <For each={objStore.objs}>
         {(obj, i) => {
           return <ListItem obj={obj} index={i()} />

@@ -21,6 +21,38 @@ export const FileTabs = () => {
   const [closing, setClosing] = createSignal<number[]>([])
   const liveTabs = () => tabs.filter((tab) => !closing().includes(tab.id))
   const [active, setActive] = createSignal(initial)
+  const [dragged, setDragged] = createSignal<number>()
+  const [insertAt, setInsertAt] = createSignal<number>()
+  const resetDrag = () => {
+    setDragged(undefined)
+    setInsertAt(undefined)
+  }
+  const dragOver = (event: DragEvent & { currentTarget: HTMLDivElement }) => {
+    if (dragged() === undefined || !event.dataTransfer) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+    const list = event.currentTarget
+    const bounds = list.getBoundingClientRect()
+    if (event.clientX < bounds.left + 24) list.scrollLeft -= 20
+    if (event.clientX > bounds.right - 24) list.scrollLeft += 20
+    const index = Array.from(list.children).findIndex((item) => {
+      const rect = item.getBoundingClientRect()
+      return event.clientX < rect.left + rect.width / 2
+    })
+    setInsertAt(index < 0 ? tabs.length : index)
+  }
+  const drop = (event: DragEvent) => {
+    const from = tabs.findIndex((tab) => tab.id === dragged())
+    const slot = insertAt()
+    if (from < 0 || slot === undefined) return
+    event.preventDefault()
+    resetDrag()
+    const next = tabs.slice()
+    const [tab] = next.splice(from, 1)
+    next.splice(slot > from ? slot - 1 : slot, 0, tab)
+    setTabs(next)
+    reveal(tab.id)
+  }
   const label = (href: string) => {
     const path = trimBase(decodeURIComponent(href.split(/[?#]/)[0]))
     return path === root
@@ -124,12 +156,22 @@ export const FileTabs = () => {
         role="tablist"
         aria-label={t("home.workspace.files")}
         class="file-tab-list"
+        onDragOver={dragOver}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+            setInsertAt(undefined)
+        }}
+        onDrop={drop}
       >
         <For each={tabs}>
-          {(tab) => (
+          {(tab, index) => (
             <div
               class="file-tab-track"
               classList={{
+                dragging: dragged() === tab.id,
+                "insert-before": insertAt() === index(),
+                "insert-after":
+                  insertAt() === tabs.length && index() === tabs.length - 1,
                 entering: tab.id !== initial,
                 closing: closing().includes(tab.id),
               }}
@@ -145,6 +187,17 @@ export const FileTabs = () => {
                 >
                   <button
                     role="tab"
+                    draggable={liveTabs().length > 1}
+                    onDragStart={(event) => {
+                      if (!event.dataTransfer) return
+                      event.dataTransfer.effectAllowed = "move"
+                      event.dataTransfer.setData(
+                        "application/x-openlist-tab",
+                        String(tab.id),
+                      )
+                      setDragged(tab.id)
+                    }}
+                    onDragEnd={resetDrag}
                     id={`file-tab-${tab.id}`}
                     aria-controls="file-workspace-panel"
                     aria-selected={active() === tab.id}

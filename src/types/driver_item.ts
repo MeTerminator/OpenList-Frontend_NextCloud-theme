@@ -2,7 +2,7 @@ import { Type } from "."
 
 export interface DriverItem {
   name: string
-  type: Type
+  type: Exclude<Type, Type.MultiPath>
   default: string
   options: string
   required?: boolean

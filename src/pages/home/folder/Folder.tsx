@@ -29,7 +29,7 @@ const ListLayout = lazy(() => import("./List"))
 const GridLayout = lazy(() => import("./Grid"))
 const ImageLayout = lazy(() => import("./Images"))
 
-const Folder = () => {
+const Folder = (props: { listHeader: HTMLElement }) => {
   const { rawLink } = useLink()
   const images = createMemo(() =>
     objStore.objs.filter((obj) => obj.type === ObjType.IMAGE),
@@ -73,7 +73,7 @@ const Folder = () => {
     <>
       <Switch>
         <Match when={layout() === "list"}>
-          <ListLayout />
+          <ListLayout listHeader={props.listHeader} />
         </Match>
         <Match when={layout() === "grid"}>
           <GridLayout />

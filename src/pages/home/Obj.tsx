@@ -31,7 +31,7 @@ const Password = lazy(() => import("./Password"))
 // const ListSkeleton = lazy(() => import("./Folder/ListSkeleton"));
 // const GridSkeleton = lazy(() => import("./Folder/GridSkeleton"));
 
-export const Obj = () => {
+export const Obj = (props: { listHeader: HTMLElement }) => {
   const t = useT()
   const cardBg = useColorModeValue("white", "$neutral3")
   const { pathname, searchParams, isShare, to } = useRouter()
@@ -184,7 +184,7 @@ export const Obj = () => {
           <Match
             when={[State.Folder, State.FetchingMore].includes(objStore.state)}
           >
-            <Folder />
+            <Folder listHeader={props.listHeader} />
           </Match>
           <Match when={objStore.state === State.File}>
             <File />

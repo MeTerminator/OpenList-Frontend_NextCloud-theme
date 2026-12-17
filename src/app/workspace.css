@@ -1030,10 +1030,25 @@ body
 .workspace-main .drive-content {
   flex: 1;
   min-height: 0;
+  overflow: clip;
+}
+.drive-list-header:empty {
+  display: none;
+}
+.drive-list-header {
+  margin-bottom: -16px;
+}
+#file-workspace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.workspace-main .drive-content > * {
+.workspace-main .drive-content > :not(#file-workspace-panel),
+#file-workspace-panel > * {
   flex-shrink: 0;
 }
 @media (max-width: 767px) {
@@ -1093,6 +1108,15 @@ body
   flex: none;
   display: grid;
   grid-template-columns: 1fr;
+}
+.file-tab-track.dragging .file-tab {
+  opacity: 0.5;
+}
+.file-tab-track.insert-before {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.file-tab-track.insert-after {
+  box-shadow: inset -3px 0 var(--accent);
 }
 .file-tab-clip {
   min-width: 0;

@@ -5,10 +5,7 @@ import { useRouter, useLink } from "~/hooks"
 import { getMainColor, getSettingBool } from "~/store"
 import { ObjType } from "~/types"
 import { encodePath, ext, pathDir, pathJoin, safeJsonParse } from "~/utils"
-import Artplayer from "artplayer"
-import { type Option } from "artplayer/types/option"
-import { type Setting } from "artplayer/types/setting"
-import { type Events } from "artplayer/types/events"
+import Artplayer, { type Option, type Setting } from "artplayer"
 import artplayerProxyMediabunny from "~/components/artplayer-proxy-mediabunny"
 import { attachMediabunnyAudio } from "~/components/artplayer-proxy-mediabunny/AudioPatch"
 import { prefetchVideoChunks } from "~/components/artplayer-proxy-mediabunny/Prefetcher"
@@ -289,7 +286,7 @@ const Preview = () => {
       onSelect: function (item: Setting) {
         if (enableEnhanceAss && ext(item.name).toLowerCase() === "ass") {
           isEnhanceAssMode = true
-          this.emit("artplayer-plugin-ass:switch" as keyof Events, item.url)
+          this.emit("artplayer-plugin-ass:switch", item.url)
           setSubtitleVisible(true)
         } else {
           isEnhanceAssMode = false
@@ -314,13 +311,13 @@ const Preview = () => {
       switch (type) {
         case "ass":
           player.subtitle.show = false
-          player.emit("artplayer-plugin-ass:visible" as keyof Events, visible)
+          player.emit("artplayer-plugin-ass:visible", visible)
           break
 
         case "webvtt":
         default:
           player.subtitle.show = visible
-          player.emit("artplayer-plugin-ass:visible" as keyof Events, false)
+          player.emit("artplayer-plugin-ass:visible", false)
           break
       }
     }

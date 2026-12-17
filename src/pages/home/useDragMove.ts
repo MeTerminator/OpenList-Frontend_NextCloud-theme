@@ -11,7 +11,7 @@ export type Transfer = {
 
 const dragType = "application/x-openlist-selection"
 const rowSelector =
-  ".drive-content > .obj-box .viselect-container .viselect-item[data-index]"
+  "#file-workspace-panel > .obj-box .viselect-container .viselect-item[data-index]"
 
 export function useDragMove(options: {
   enabled: () => boolean
