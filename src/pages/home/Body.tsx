@@ -1,3 +1,4 @@
+import Upload from "./uploads/Upload"
 import { Show } from "solid-js"
 import {
   TbArrowLeft,
@@ -35,22 +36,10 @@ export const Body = () => {
     !isShare() &&
     objStore.write &&
     (userCan("write_content") || objStore.write_content_bypass)
-  const dragUpload = (event: DragEvent) => {
-    if (objStore.state !== State.Folder || !writable()) return
-    if (
-      Array.from(event.dataTransfer?.items ?? []).some(
-        (item) => item.kind === "file",
-      )
-    ) {
-      event.preventDefault()
-      bus.emit("tool", "upload")
-    }
-  }
   return (
     <main
       class="body drive-content"
       classList={{ "drive-preview": objStore.state === State.File }}
-      onDragOver={dragUpload}
     >
       <Nav />
       <div class="drive-tools">
@@ -148,6 +137,7 @@ export const Body = () => {
           fromMeta="readme"
         />
       </div>
+      <Upload enabled={objStore.state === State.Folder && writable()} />
     </main>
   )
 }

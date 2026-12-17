@@ -12,13 +12,9 @@ import {
   TransferSeedGenerator,
 } from "./OfflineDownloadEnhanced"
 import { PackageDownloadModal } from "./Download"
-import { lazy } from "solid-js"
-import { ModalWrapper } from "./ModalWrapper"
 import { LocalSettings } from "./LocalSettings"
 import { Decompress } from "./Decompress"
 import { Share } from "./Share"
-
-const Upload = lazy(() => import("../uploads/Upload"))
 
 export const Modal = () => {
   return (
@@ -35,9 +31,6 @@ export const Modal = () => {
       <OfflineDownloadEnhanced />
       <TransferSeedGenerator />
       <PackageDownloadModal />
-      <ModalWrapper name="upload" title="home.toolbar.upload">
-        <Upload />
-      </ModalWrapper>
       <LocalSettings />
     </>
   )

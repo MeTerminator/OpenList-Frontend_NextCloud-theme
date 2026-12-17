@@ -1,5 +1,14 @@
 ﻿{
   "workspace": {
+    "upload_clear_success": "Clear successful",
+    "upload_retry_failed": "Retry failed",
+    "upload_list": "File list",
+    "upload_options": "Upload options",
+    "upload_release": "Drop to start uploading",
+    "upload_anywhere": "Drop files anywhere on this page",
+    "upload_minimize": "Minimize",
+    "upload_expand": "Expand",
+    "upload_unavailable": "Choose a writable folder",
     "password_login": "Log in with a password",
     "device_login": "Log in with a device",
     "show_password": "Show password",
