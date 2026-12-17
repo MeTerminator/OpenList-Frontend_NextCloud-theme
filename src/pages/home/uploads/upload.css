@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   width: min(420px, calc(100vw - 32px));
-  max-height: min(620px, 80dvh);
+  --upload-header-height: 56px;
   border-radius: 16px;
   border: 1px solid var(--line);
   background: var(--sheet);
@@ -23,6 +23,7 @@
   gap: 4px;
 }
 .upload-window header {
+  height: var(--upload-header-height);
   padding: 9px 12px;
   background: var(--tint);
 }
@@ -165,6 +166,8 @@
   grid-template-rows: 1fr;
 }
 .upload-content {
+  /* Bound the animated grid track to the visible queue, not its scroll height. */
+  max-height: calc(min(620px, 80dvh) - var(--upload-header-height) - 2px);
   min-height: 0;
   display: flex;
   flex-direction: column;
