@@ -13,7 +13,6 @@ import {
   createSignal,
   For,
   on,
-  onCleanup,
   onMount,
   Show,
 } from "solid-js"
@@ -37,42 +36,14 @@ export const Nav = () => {
 
   const location = useLocation()
   const [editing, setEditing] = createSignal(false)
-  let pendingClick: number | undefined
-  const cancelClick = () => window.clearTimeout(pendingClick)
-  onCleanup(cancelClick)
   createEffect(
     on(
       () => [pathname(), location.search, location.state],
       () => {
-        cancelClick()
         setEditing(false)
       },
     ),
   )
-
-  // A double click on a parent must not follow the first click's link.
-  const followLink = (event: MouseEvent) => {
-    if (
-      event.button !== 0 ||
-      !event.detail ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.defaultPrevented
-    )
-      return
-    const link = (event.target as Element).closest<HTMLAnchorElement>(
-      "a.nav-link",
-    )
-    if (!link) return
-    event.preventDefault()
-    cancelClick()
-    if (event.detail === 1) {
-      const href = link.pathname
-      pendingClick = window.setTimeout(() => to(href, true), 300)
-    }
-  }
 
   const stickyProps = createMemo<BreadcrumbProps>(() => {
     switch (local["position_of_header_navbar"]) {
@@ -151,9 +122,9 @@ export const Nav = () => {
       background="$background"
       class="nav"
       w="$full"
-      onClick={followLink}
       onDblClick={(event: MouseEvent) => {
         if (
+          (event.target as Element).closest("a.nav-link") ||
           event.button !== 0 ||
           event.ctrlKey ||
           event.metaKey ||
@@ -162,7 +133,6 @@ export const Nav = () => {
         )
           return
         event.preventDefault()
-        cancelClick()
         setEditing(true)
       }}
     >
@@ -173,6 +143,7 @@ export const Nav = () => {
             paths()
               .slice(0, i() + 1)
               .join("/")
+          const target = () => (isShare() ? "/" + path() : path() || "/")
           let text = () => name
           if (!isShare() && text() === "") {
             text = () => t("manage.sidemenu.home")
@@ -186,7 +157,7 @@ export const Nav = () => {
                 data-move-path={path() || "/"}
                 {...folderTabEvents(() => {
                   if (isLast() && objStore.state !== State.Folder) return
-                  return isShare() ? "/" + path() : path() || "/"
+                  return target()
                 })}
                 css={{
                   wordBreak: "break-all",
@@ -200,8 +171,8 @@ export const Nav = () => {
                 currentPage={isLast()}
                 as={isLast() ? undefined : Link}
                 href={joinBase(encodePath(path()))}
-                onMouseEnter={() => {
-                  if (!isLast()) setPathAs(path())
+                onClick={() => {
+                  if (!isLast()) setPathAs(target())
                 }}
               >
                 <Show when={i() === 0}>
