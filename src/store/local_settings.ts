@@ -83,6 +83,12 @@ export const initialLocalSettings = [
     type: "select",
     options: ["none", "visible"],
   },
+  {
+    key: "global_default_sort",
+    default: "asc",
+    type: "select",
+    options: ["original", "asc", "desc"],
+  },
 ]
 export type LocalSetting = (typeof initialLocalSettings)[number]
 for (const setting of initialLocalSettings) {

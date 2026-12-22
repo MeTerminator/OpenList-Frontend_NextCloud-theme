@@ -506,7 +506,13 @@ const Preview = () => {
             fallback={
               <MaybeLoading loading={loading()}>
                 <VStack class="list" w="$full" spacing="$1">
-                  <ListTitle sortCallback={sortObjs} disableCheckbox />
+                  <ListTitle
+                    sort={{ orderBy: orderBy(), reverse: reverse() }}
+                    onSort={({ orderBy, reverse }) =>
+                      orderBy && sortObjs(orderBy, reverse)
+                    }
+                    disableCheckbox
+                  />
                   <For each={sortedObjs()}>
                     {(obj, i) => {
                       const objWithInner = buildObjWithInner(obj)

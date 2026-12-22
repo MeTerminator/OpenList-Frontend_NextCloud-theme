@@ -1,5 +1,11 @@
 import { workspaceScroller } from "~/utils/workspaceScroll"
-import { shouldKeepState, ObjStore, objStore, State } from "~/store/obj"
+import {
+  shouldKeepState,
+  ObjStore,
+  objStore,
+  originalObjs,
+  State,
+} from "~/store/obj"
 import { getGlobalPage, setGlobalPage } from "~/hooks"
 import { encodePath } from "~/utils"
 
@@ -21,7 +27,7 @@ export const getHistoryKey = (path: string, page?: number) => {
 }
 
 export const recordHistory = (path: string, page?: number) => {
-  const obj = JSON.parse(JSON.stringify(objStore))
+  const obj = JSON.parse(JSON.stringify({ ...objStore, objs: originalObjs() }))
   if (
     ![State.FetchingMore, State.Folder, State.File].includes(objStore.state)
   ) {

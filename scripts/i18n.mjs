@@ -44,6 +44,30 @@ langs
       const home = JSON.parse(
         fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""),
       )
+      const listSort = {
+        "zh-CN": [
+          "列表默认排序（全部目录）",
+          "默认列表",
+          "名称顺序",
+          "名称倒序",
+        ],
+        "zh-TW": [
+          "列表預設排序（所有目錄）",
+          "預設列表",
+          "名稱遞增",
+          "名稱遞減",
+        ],
+      }[lang]
+      if (listSort) {
+        const [label, original, asc, desc] = listSort
+        home.local_settings ??= {}
+        home.local_settings.global_default_sort = label
+        home.local_settings.global_default_sort_options = {
+          original,
+          asc,
+          desc,
+        }
+      }
       home.workspace = { ...workspaceTranslations[lang], ...home.workspace }
       fs.writeFileSync(file, JSON.stringify(home, null, 2) + "\n")
     }

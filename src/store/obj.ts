@@ -1,9 +1,10 @@
-import naturalSort from "typescript-natural-sort"
+import { ListSort, sortedList } from "./list_sort"
+export type { OrderBy } from "./list_sort"
 import { cookieStorage, createStorageSignal } from "@solid-primitives/storage"
 import { createMemo, createSignal } from "solid-js"
-import { createStore, produce } from "solid-js/store"
+import { createStore } from "solid-js/store"
 import { Obj, ObjType, StoreObj } from "~/types"
-import { bus, log } from "~/utils"
+import { bus } from "~/utils"
 import { keyPressed } from "./key-event"
 import { local } from "./local_settings"
 import { useT } from "~/hooks"
@@ -39,16 +40,21 @@ const [objStore, setObjStore] = createStore<
   }
 >(initialObjStore)
 
+// Keep server order separate while sharing item references for selection.
+const [originalObjs, setOriginalObjs] = createSignal<StoreObj[]>([])
+
 const setObjs = (objs: Obj[]) => {
   lastChecked.start = -1
   lastChecked.end = -1
   setObjStore("objs", objs)
+  setOriginalObjs(objs)
   setObjStore("obj", "is_dir", true)
 }
 
 export const ObjStore = {
-  set: (data: object) => {
+  set: (data: { objs: StoreObj[] }) => {
     setObjStore(data)
+    setOriginalObjs(data.objs)
   },
   setObj: (obj: Obj) => {
     setObjStore("obj", obj)
@@ -85,25 +91,13 @@ export const ObjStore = {
   setErr: (err?: string) => setObjStore("err", err ?? ""),
 }
 
-export type OrderBy = "name" | "size" | "modified"
-
-export const sortObjs = (orderBy: OrderBy, reverse?: boolean) => {
-  log("sort:", orderBy, reverse)
-  setObjStore(
-    "objs",
-    produce((objs) =>
-      objs.sort((a, b) => {
-        return (reverse ? -1 : 1) * naturalSort(a[orderBy], b[orderBy])
-      }),
-    ),
-  )
+export const sortObjs = (sort: ListSort) => {
+  lastChecked.start = lastChecked.end = -1
+  setObjStore("objs", sortedList(originalObjs(), sort))
 }
 
 export const appendObjs = (objs: Obj[]) => {
-  setObjStore(
-    "objs",
-    produce((prev) => prev.push(...objs)),
-  )
+  setObjs(originalObjs().concat(objs))
 }
 
 const lastChecked = {
@@ -219,7 +213,7 @@ export const toggleCheckbox = () => {
   setCheckboxOpen(checkboxOpen() ? "false" : "true")
 }
 
-export { objStore }
+export { objStore, originalObjs }
 // browser password
 const [_password, _setPassword] = createSignal<string>(
   cookieStorage.getItem("browser-password") || "",

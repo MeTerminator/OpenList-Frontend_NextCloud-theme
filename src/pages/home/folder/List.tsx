@@ -1,7 +1,7 @@
 import { Portal } from "solid-js/web"
 import { TbArrowDown, TbArrowUp, TbFolder } from "solid-icons/tb"
 import { HStack, VStack, Text } from "@hope-ui/solid"
-import { batch, createEffect, createSignal, For, Show, onMount } from "solid-js"
+import { createEffect, createSignal, For, Show, on } from "solid-js"
 import { useT, useRouter } from "~/hooks"
 import {
   allChecked,
@@ -14,81 +14,27 @@ import {
   selectedMsg,
   sortObjs,
 } from "~/store"
-import { OrderBy } from "~/store"
+import { defaultListSort, ListSort, nextListSort } from "~/store/list_sort"
 import { Col, cols, ListItem } from "./ListItem"
 import { ItemCheckbox, useSelectWithMouse } from "./helper"
 
-export interface SortState {
-  orderBy: string
-  reverse: boolean
-}
-
-const SORT_KEY_PREFIX = "dir_sort_"
-
-export function saveSortState(dir: string, state: SortState) {
-  try {
-    localStorage.setItem(`${SORT_KEY_PREFIX}${dir}`, JSON.stringify(state))
-  } catch (err) {
-    console.warn("failed to save sort config:", err)
-  }
-}
-
-export function loadSortState(dir: string): SortState | null {
-  try {
-    const item = localStorage.getItem(`${SORT_KEY_PREFIX}${dir}`)
-    if (!item) return null
-    return JSON.parse(item) as SortState
-  } catch (err) {
-    console.warn("failed to read sort config:", err)
-    return null
-  }
-}
-
 export const ListTitle = (props: {
-  sortCallback: (orderBy: OrderBy, reverse?: boolean) => void
+  sort: ListSort
+  onSort: (sort: ListSort) => void
   disableCheckbox?: boolean
-  initialOrder?: OrderBy
-  initialReverse?: boolean
+  allowOriginal?: boolean
 }) => {
   const t = useT()
-  const { pathname } = useRouter()
-
-  const [orderBy, setOrderBy] = createSignal<OrderBy | undefined>(
-    props.initialOrder,
-  )
-  const [reverse, setReverse] = createSignal(props.initialReverse ?? false)
-
-  createEffect(() => {
-    if (props.initialOrder !== undefined) {
-      setOrderBy(props.initialOrder)
-      setReverse(props.initialReverse ?? false)
-    }
-  })
-
-  createEffect(() => {
-    if (orderBy()) {
-      saveSortState(pathname(), { orderBy: orderBy()!, reverse: reverse() })
-      props.sortCallback(orderBy()!, reverse())
-    }
-  })
-
   const changeOrder = (col: Col) => {
-    if (col.name === orderBy()) {
-      setReverse(!reverse())
-    } else {
-      batch(() => {
-        setOrderBy(col.name)
-        setReverse(false)
-      })
-    }
+    props.onSort(nextListSort(props.sort, col.name, !!props.allowOriginal))
   }
   const sortLabel = (col: Col) => (
     <button class="drive-sort" type="button" onClick={() => changeOrder(col)}>
       {col.name === "name" && selectedMsg()
         ? selectedMsg()
         : t(`home.obj.${col.name}`)}
-      <Show when={orderBy() === col.name}>
-        {reverse() ? <TbArrowDown /> : <TbArrowUp />}
+      <Show when={props.sort.orderBy === col.name}>
+        {props.sort.reverse ? <TbArrowDown /> : <TbArrowUp />}
       </Show>
     </button>
   )
@@ -124,21 +70,22 @@ const ListLayout = (props: { listHeader: HTMLElement }) => {
   const t = useT()
   const { pathname } = useRouter()
 
-  const [initialOrder, setInitialOrder] = createSignal<OrderBy>()
-  const [initialReverse, setInitialReverse] = createSignal(false)
+  const defaultSort = () => defaultListSort(local["global_default_sort"])
+  const [sort, setSort] = createSignal(defaultSort())
+  createEffect(
+    on(
+      [pathname, () => local["global_default_sort"]],
+      () => {
+        setSort(defaultSort())
+      },
+      { defer: true },
+    ),
+  )
+  createEffect(() => sortObjs(sort()))
 
   const { registerSelectContainer, captureSelectionClick, captureContentMenu } =
     useSelectWithMouse()
   registerSelectContainer()
-
-  onMount(() => {
-    const saved = loadSortState(pathname())
-    if (saved) {
-      setInitialOrder(saved.orderBy as OrderBy)
-      setInitialReverse(saved.reverse)
-      sortObjs(saved.orderBy as OrderBy, saved.reverse)
-    }
-  })
 
   return (
     <VStack
@@ -149,11 +96,7 @@ const ListLayout = (props: { listHeader: HTMLElement }) => {
       spacing="$1"
     >
       <Portal mount={props.listHeader}>
-        <ListTitle
-          sortCallback={sortObjs}
-          initialOrder={initialOrder()}
-          initialReverse={initialReverse()}
-        />
+        <ListTitle sort={sort()} onSort={setSort} allowOriginal />
       </Portal>
       <For each={objStore.objs}>
         {(obj, i) => {

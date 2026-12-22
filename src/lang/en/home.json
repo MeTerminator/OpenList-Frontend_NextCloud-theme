@@ -411,6 +411,12 @@
       "false": "Off",
       "true": "On"
     },
+    "global_default_sort": "Default list order (all folders)",
+    "global_default_sort_options": {
+      "original": "Original order",
+      "asc": "Name (ascending)",
+      "desc": "Name (descending)"
+    },
     "show_gallery_thumbnails": "Show gallery thumbnails",
     "show_gallery_thumbnails_options": {
       "none": "None",
