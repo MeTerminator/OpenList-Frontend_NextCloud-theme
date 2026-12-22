@@ -43,6 +43,7 @@ export const File2Upload = (file: File): UploadFileProps => {
 export const calculateHash = async (
   file: File,
   onProgress?: (progress: number) => void,
+  md5Only = false,
 ) => {
   return new Promise<{ md5: string; sha1: string; sha256: string }>(
     (resolve, reject) => {
@@ -53,7 +54,7 @@ export const calculateHash = async (
         fn()
       }
 
-      worker.postMessage({ file })
+      worker.postMessage({ file, md5Only })
 
       worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
         const data = e.data

@@ -47,4 +47,5 @@ export type Upload = (
   overwrite: boolean,
   rapid: boolean,
   seedOptions?: UploadSeedOptions,
+  precomputedMd5?: string,
 ) => Promise<Error | undefined>

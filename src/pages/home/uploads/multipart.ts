@@ -73,6 +73,7 @@ export const MultipartUpload: Upload = async (
   overwrite = false,
   rapid = false,
   seedOptions,
+  precomputedMd5,
 ): Promise<Error | undefined> => {
   // a single-chunk multipart upload costs 3 requests where Stream costs 1,
   // and small files pass CDN body limits anyway — silently fall back
@@ -87,6 +88,7 @@ export const MultipartUpload: Upload = async (
       overwrite,
       rapid,
       seedOptions,
+      precomputedMd5,
     )
   }
 
@@ -102,7 +104,9 @@ export const MultipartUpload: Upload = async (
     Overwrite: overwrite.toString(),
     ...seedUploadHeaders(seedOptions),
   }
-  if (rapid) {
+  if (precomputedMd5) {
+    initHeaders["X-File-Md5"] = precomputedMd5
+  } else if (rapid) {
     setUpload("status", "hashing")
     const { md5, sha1, sha256 } = await calculateHash(file, (p) => {
       setUpload("progress", p | 0)
@@ -143,6 +147,7 @@ export const MultipartUpload: Upload = async (
       overwrite,
       rapid,
       seedOptions,
+      precomputedMd5,
     )
   }
   const uploadId = session.upload_id

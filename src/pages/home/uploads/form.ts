@@ -11,6 +11,7 @@ export const FormUpload: Upload = async (
   overwrite = false,
   rapid = false,
   seedOptions,
+  precomputedMd5,
 ): Promise<undefined> => {
   let oldTimestamp = new Date().valueOf()
   let oldLoaded = 0
@@ -25,7 +26,9 @@ export const FormUpload: Upload = async (
     Overwrite: overwrite.toString(),
     ...seedUploadHeaders(seedOptions),
   }
-  if (rapid) {
+  if (precomputedMd5) {
+    headers["X-File-Md5"] = precomputedMd5
+  } else if (rapid) {
     setUpload("status", "hashing")
     const { md5, sha1, sha256 } = await calculateHash(file, (p) => {
       setUpload("progress", p | 0)

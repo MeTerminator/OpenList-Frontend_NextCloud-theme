@@ -18,13 +18,13 @@ interface WorkerErrorMessage {
 export type WorkerMessage =
   WorkerProgressMessage | WorkerResultMessage | WorkerErrorMessage
 
-self.onmessage = async (e: MessageEvent<{ file: File }>) => {
-  const { file } = e.data
+self.onmessage = async (e: MessageEvent<{ file: File; md5Only?: boolean }>) => {
+  const { file, md5Only } = e.data
   try {
     const [md5Digest, sha1Digest, sha256Digest] = await Promise.all([
       createMD5(),
-      createSHA1(),
-      createSHA256(),
+      md5Only ? undefined : createSHA1(),
+      md5Only ? undefined : createSHA256(),
     ])
 
     const reader = file.stream().getReader()
@@ -36,8 +36,8 @@ self.onmessage = async (e: MessageEvent<{ file: File }>) => {
 
       loaded += value.length
       md5Digest.update(value)
-      sha1Digest.update(value)
-      sha256Digest.update(value)
+      sha1Digest?.update(value)
+      sha256Digest?.update(value)
 
       const progress: WorkerProgressMessage = {
         type: "progress",
@@ -50,8 +50,8 @@ self.onmessage = async (e: MessageEvent<{ file: File }>) => {
       type: "result",
       hash: {
         md5: md5Digest.digest("hex"),
-        sha1: sha1Digest.digest("hex"),
-        sha256: sha256Digest.digest("hex"),
+        sha1: sha1Digest?.digest("hex") ?? "",
+        sha256: sha256Digest?.digest("hex") ?? "",
       },
     }
     self.postMessage(result)

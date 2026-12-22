@@ -1,9 +1,13 @@
-import { getSettingBool, objStore } from "~/store"
+import { getSettingBool, objStore, password } from "~/store"
 import { FormUpload } from "./form"
 import { StreamUpload } from "./stream"
 import { HttpDirectUpload } from "./direct"
 import { MultipartUpload } from "./multipart"
 import { Upload } from "./types"
+import { withRapidUpload } from "./rapid"
+import { calculateHash } from "./util"
+import { r } from "~/utils"
+import type { PResp } from "~/types"
 
 type Uploader = {
   upload: Upload
@@ -42,5 +46,17 @@ const AllUploads: Uploader[] = [
 ]
 
 export const getUploads = (): Pick<Uploader, "name" | "upload">[] => {
-  return AllUploads.filter((u) => u.available())
+  const available = AllUploads.filter((u) => u.available())
+  if (objStore.provider !== "123Pan") return available
+  return available.map(({ name, upload }) => ({
+    name,
+    upload: withRapidUpload(
+      upload,
+      async (file, progress) => (await calculateHash(file, progress, true)).md5,
+      (headers): PResp<{ reuse: boolean } | null> =>
+        r.post("/fs/rapid_upload", undefined, {
+          headers: { ...headers, Password: password() },
+        }),
+    ),
+  }))
 }
