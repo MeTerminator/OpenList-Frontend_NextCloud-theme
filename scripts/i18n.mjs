@@ -59,6 +59,23 @@ langs
         ],
       }[lang]
       if (listSort) {
+        const driversPath = path.join(langDir, "drivers.json")
+        const drivers = JSON.parse(
+          fs.readFileSync(driversPath, "utf8").replace(/^\uFEFF/, ""),
+        )
+        drivers["123Pan"] ??= {}
+        drivers["123Pan"].platforms = { android: "Android", web: "Web" }
+        fs.writeFileSync(driversPath, JSON.stringify(drivers, null, 2) + "\n")
+        const storagePath = path.join(langDir, "storages.json")
+        const storage = JSON.parse(
+          fs.readFileSync(storagePath, "utf8").replace(/^\uFEFF/, ""),
+        )
+        const cn = lang === "zh-CN"
+        storage.common.request_proxy = cn ? "请求代理" : "請求代理"
+        storage.common["request_proxy-tips"] = cn
+          ? "仅用于此存储的出站请求，留空沿用服务器设置。示例 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080"
+          : "僅用於此儲存的對外請求，留空沿用伺服器設定。範例 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080"
+        fs.writeFileSync(storagePath, JSON.stringify(storage, null, 2) + "\n")
         const [label, original, asc, desc] = listSort
         home.local_settings ??= {}
         home.local_settings.global_default_sort = label

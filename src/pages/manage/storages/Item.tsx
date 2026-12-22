@@ -70,7 +70,11 @@ const Item = (props: ItemProps) => {
         <Match when={props.type === Type.String}>
           <Input
             id={props.name}
-            type={props.name == "password" ? "password" : "text"}
+            type={
+              props.name === "password" || props.name === "request_proxy"
+                ? "password"
+                : "text"
+            }
             readOnly={props.readonly}
             value={getVal(props.value as string | Accessor<string>)}
             onChange={

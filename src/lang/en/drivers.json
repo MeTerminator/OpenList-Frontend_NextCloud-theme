@@ -90,6 +90,10 @@
     "UploadThread-tips": "the threads of upload",
     "password": "Password",
     "platform": "Platform",
+    "platforms": {
+      "android": "Android",
+      "web": "Web"
+    },
     "platform-tips": "the platform header value, sent with API requests",
     "root_folder_id": "Root folder id",
     "username": "Username"

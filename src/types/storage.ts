@@ -37,6 +37,7 @@ export interface Storage {
   order_by: OrderBy
   order_direction: OrderDirection
   extract_folder: ExtractFolder
+  request_proxy?: string
   web_proxy: boolean
   webdav_policy: WebdavPolicy
   disabled: boolean

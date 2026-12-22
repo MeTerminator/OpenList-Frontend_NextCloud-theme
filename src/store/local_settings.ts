@@ -85,12 +85,18 @@ export const initialLocalSettings = [
   },
   {
     key: "global_default_sort",
-    default: "asc",
+    default: "original",
     type: "select",
     options: ["original", "asc", "desc"],
   },
 ]
 export type LocalSetting = (typeof initialLocalSettings)[number]
+// Earlier releases wrote "asc" on first visit, even without user input.
+if (!local["list_sort_version"]) {
+  if (local["global_default_sort"] === "asc")
+    setLocal("global_default_sort", "original")
+  setLocal("list_sort_version", "2")
+}
 for (const setting of initialLocalSettings) {
   if (!local[setting.key]) {
     setLocal(setting.key, setting.default)
