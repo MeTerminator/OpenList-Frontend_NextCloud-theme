@@ -1,5 +1,19 @@
 #audio-player {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
   border-radius: 8px;
+}
+#audio-player .aplayer-body {
+  flex: none;
+}
+#audio-player .aplayer-list {
+  flex: 1;
+  min-height: 0;
+}
+#audio-player .aplayer-list ol {
+  overscroll-behavior: contain;
 }
 .aplayer {
   background: var(--hope-colors-neutral2);

@@ -41,7 +41,7 @@ const Preview = () => {
 
   return (
     <VideoBox onAutoNextChange={setAutoNext}>
-      <Box w="$full" h="60vh" id="video360-player">
+      <Box w="$full" h="$full" id="video360-player">
         <Box
           w={"100%"}
           h={"100%"}

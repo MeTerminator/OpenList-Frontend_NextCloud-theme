@@ -281,6 +281,14 @@ export function Sidebar(props: { root: string }) {
         >
           {t("home.footer.powered_by")}
         </a>
+        <span aria-hidden="true"> | </span>
+        <a
+          href="https://github.com/MeTerminator/OpenList-Frontend_NextCloud-theme/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("home.workspace.theme_repo")}
+        </a>
       </footer>
     </aside>
   )

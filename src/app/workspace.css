@@ -1472,6 +1472,29 @@ body
   overflow: auto;
   overscroll-behavior: contain;
 }
+
+.preview-scroll:has(> .video-viewer, > #audio-player) {
+  overflow: clip;
+}
+.video-viewer > * {
+  flex: none;
+  min-width: 0;
+}
+.video-viewer > .video-stage {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  background: black;
+}
+.video-viewer .video-apps {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.video-apps > * {
+  flex: none;
+}
 .preview-scroll > .preview-frame {
   height: 100%;
 }

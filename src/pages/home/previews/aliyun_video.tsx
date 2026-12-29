@@ -28,7 +28,7 @@ import { type Option as DanmukuOption } from "artplayer-plugin-danmuku"
 import artplayerPluginAss from "~/components/artplayer-plugin-ass"
 import Hls from "hls.js"
 import { currentLang } from "~/app/i18n"
-import { AutoHeightPlugin, VideoBox } from "./video_box"
+import { VideoBox } from "./video_box"
 import { ArtPlayerIconsSubtitle } from "~/components/icons"
 import { useNavigate } from "@solidjs/router"
 import { TiWarning } from "solid-icons/ti"
@@ -133,7 +133,7 @@ const Preview = () => {
     playsInline: true,
     theme: getMainColor(),
     quality: [],
-    plugins: [AutoHeightPlugin],
+    plugins: [],
     whitelist: [],
     screenshot: true,
     settings: [],
@@ -442,9 +442,9 @@ const Preview = () => {
   const [warnVisible, setWarnVisible] = createSignal(false)
   return (
     <VideoBox onAutoNextChange={setAutoNext}>
-      <Box w="$full" h="60vh" id="video-player" />
+      <Box w="$full" h="$full" id="video-player" />
       <Show when={warnVisible()}>
-        <Center w="100%" h="60vh" bgColor="black">
+        <Center pos="absolute" css={{ inset: 0 }} bgColor="black">
           <TiWarning size="4rem" />
         </Center>
       </Show>

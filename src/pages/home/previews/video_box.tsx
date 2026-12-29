@@ -13,7 +13,7 @@ import {
 } from "@hope-ui/solid"
 import { For, JSXElement, createSignal, createMemo, Show } from "solid-js"
 import { useRouter, useLink, useT, usePath, getGlobalPage } from "~/hooks"
-import { getPagination, setShouldKeepState } from "~/store"
+import { getPagination } from "~/store"
 import { ObjType } from "~/types"
 import { assetPath, convertURL, getPlatform, pathDir } from "~/utils"
 import Artplayer from "artplayer"
@@ -117,26 +117,6 @@ export const players: {
   },
 ]
 
-export const AutoHeightPlugin = (player: Artplayer) => {
-  const { $container, $video } = player.template
-  const $videoBox = $container.parentElement!
-
-  player.on("ready", () => {
-    const offsetBottom = "1.75rem" // position bottom of "More" button + padding
-    $videoBox.style.maxHeight = `calc(100vh - ${$videoBox.offsetTop}px - ${offsetBottom})`
-    $videoBox.style.minHeight = "320px" // min width of mobile phone
-    player.autoHeight()
-  })
-  player.on("resize", () => {
-    player.autoHeight()
-  })
-  player.on("error", () => {
-    if ($video.style.height) return
-    $container.style.height = "60vh"
-    $video.style.height = "100%"
-  })
-}
-
 export const VideoBox = (props: {
   children: JSXElement
   onAutoNextChange: (v: boolean) => void
@@ -203,8 +183,8 @@ export const VideoBox = (props: {
   })
 
   return (
-    <VStack w="$full" spacing="$2">
-      {props.children}
+    <VStack class="video-viewer" w="$full" h="$full" spacing="$2">
+      <div class="video-stage">{props.children}</div>
       <Show when={videoName() !== ""}>
         <HStack spacing="$2" w="$full">
           <SelectWrapper
@@ -231,7 +211,7 @@ export const VideoBox = (props: {
           </Switch>
         </HStack>
       </Show>
-      <Flex wrap="wrap" gap="$1" justifyContent="center" alignItems="center">
+      <Flex class="video-apps" gap="$1" alignItems="center">
         <For each={platformPlayers()}>
           {(item) => {
             return (

@@ -35,7 +35,7 @@ import artplayerPluginAss from "~/components/artplayer-plugin-ass"
 import mpegts from "mpegts.js"
 import Hls from "hls.js"
 import { currentLang } from "~/app/i18n"
-import { AutoHeightPlugin, VideoBox } from "./video_box"
+import { VideoBox } from "./video_box"
 import { ArtPlayerIconsSubtitle } from "~/components/icons"
 import { useNavigate } from "@solidjs/router"
 import "./artplayer.css"
@@ -133,7 +133,7 @@ const Preview = () => {
     ],
     quality: [],
     // highlight: [],
-    plugins: [AutoHeightPlugin],
+    plugins: [],
     ...(getMediaBunnyMode() === "full"
       ? { proxy: artplayerProxyMediabunny() }
       : {}),
@@ -480,7 +480,7 @@ const Preview = () => {
   const [autoNext, setAutoNext] = createSignal()
   return (
     <VideoBox onAutoNextChange={setAutoNext}>
-      <Box w="$full" h="60vh" id="video-player" />
+      <Box w="$full" h="$full" id="video-player" />
     </VideoBox>
   )
 }

@@ -75,6 +75,7 @@ const Preview = () => {
       volume: 1.0,
       mutex: true,
       listFolded: false,
+      listMaxHeight: "100%",
       lrcType: objStore.provider === "NeteaseMusic" ? 1 : 3,
       audio: audios.map(objToAudio),
     })

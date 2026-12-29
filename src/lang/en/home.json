@@ -15,6 +15,7 @@
     "back_top": "Back to top",
     "locate_folder": "Locate current folder",
     "file_tree": "File tree",
+    "theme_repo": "Theme repository",
     "paste_file_list": "Files and folders",
     "paste_destination": "Paste {{count}} item(s) into",
     "retry": "Retry",
