@@ -2,6 +2,8 @@ import mitt from "mitt"
 import { SeedInfo, TorrentInfo } from "~/types"
 
 type Events = {
+  "tree-tab": string
+  "tree-ready": string
   "tree-refresh": string[]
   "open-file-tab": { path: string; reuse?: boolean }
   to: string

@@ -22,6 +22,7 @@ import {
   /*layout,*/ State,
   me,
 } from "~/store"
+import { bus } from "~/utils"
 import { workspaceScroller } from "~/utils/workspaceScroll"
 import { UserMethods } from "~/types"
 
@@ -65,6 +66,7 @@ export const Obj = (props: { listHeader: HTMLElement }) => {
       const savedView = returningUp
         ? directoryViews.get(getHistoryKey(pathname, page))
         : undefined
+      const changed = lastPathname !== pathname
       if (lastPathname) {
         if (
           !objStore.err &&
@@ -81,7 +83,9 @@ export const Obj = (props: { listHeader: HTMLElement }) => {
       lastPage = page
       useObjTitle()
       await handlePathChange(pathname, page)
-      if (!savedView || version !== routeVersion) return
+      if (version !== routeVersion) return
+      if (changed && !objStore.err) bus.emit("tree-ready", pathname)
+      if (!savedView) return
       if (
         pagination.type === "load_more" ||
         pagination.type === "auto_load_more"

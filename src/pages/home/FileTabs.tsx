@@ -68,11 +68,14 @@ export const FileTabs = () => {
     if (window.OpenListTabs?.openPath === openPath) delete window.OpenListTabs
   })
 
+  let committedTab = initial
   createEffect(
     on([url, () => location.state?.fileTab], ([value, owner]) => {
       // Back/forward must select the owning tab before updating its URL.
       const tab = liveTabs().find((item) => item.id === owner)
       const id = tab?.id ?? active()
+      if (committedTab !== id) bus.emit("tree-tab", pathname())
+      committedTab = id
       setHistoryTab(id)
       setActive(id)
       setTabs((item) => item.id === id, "url", value)

@@ -796,6 +796,9 @@ body
   color: var(--muted);
   font-size: 0.85rem;
 }
+.tree-heading strong {
+  margin-inline-end: auto;
+}
 .tree-heading button,
 .file-sidebar .tree-toggle {
   padding: 4px;
