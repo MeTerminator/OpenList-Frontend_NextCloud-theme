@@ -111,6 +111,7 @@ export const BoxWithFullScreen = (
       pos={isFullView() ? "fixed" : "relative"}
       w={isFullView() ? "100vw" : props.w}
       h={isFullView() ? "100vh" : props.h}
+      classList={{ "preview-frame": !isFullView() }}
       top={0}
       left={0}
       zIndex={isFullView() ? "$modal" : undefined}

@@ -1,9 +1,6 @@
+import { CompactPath } from "../CompactPath"
 import { ArchivePreviewFile } from "~/hooks/previewFile"
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbSeparator,
   VStack,
   Text,
   Divider,
@@ -247,6 +244,7 @@ const Preview = () => {
   const [wrongPassword, setWrongPassword] = createSignal(false)
   const [requiringPassword, setRequiringPassword] = createSignal(false)
   const [comment, setComment] = createSignal("")
+  let archiveBody!: HTMLDivElement
   const [innerPaths, setInnerPaths] = createSignal<string[]>([])
   const [orderBy, setOrderBy] = createSignal<OrderBy>()
   const [reverse, setReverse] = createSignal(false)
@@ -442,157 +440,146 @@ const Preview = () => {
   }
 
   createEffect(() => {
+    innerPaths()
     selectedFile()
+    archiveBody.scrollTop = 0
     setSelectedPreviewKey("")
   })
   return (
-    <VStack spacing="$2" w="$full">
-      <Breadcrumb pl="$2" pr="$2" w="$full">
-        <BreadcrumbItem>
-          <BreadcrumbLink
-            currentPage={innerPaths().length === 0 && !selectedFile()}
-            on:click={() => {
-              setInnerPaths([])
-              changeFile("")
-            }}
-          >
-            .
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <For each={innerPaths()}>
-          {(name, i) => (
-            <BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbLink
-                currentPage={innerPaths().length === i() + 1 && !selectedFile()}
-                on:click={() => {
-                  setInnerPaths(innerPaths().slice(0, i() + 1))
-                  changeFile("")
-                }}
-              >
-                {name}
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-          )}
-        </For>
-        <Show when={selectedFile()}>
-          <BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbLink currentPage={true}>{selectedFile()}</BreadcrumbLink>
-          </BreadcrumbItem>
-        </Show>
-      </Breadcrumb>
-      <Switch>
-        <Match when={error() !== ""}>
-          <Error msg={error()} disableColor />
-        </Match>
-        <Match when={requiringPassword()}>
-          <Password
-            title={t("home.toolbar.archive.input_password")}
-            password={() => archive_pass}
-            setPassword={(s) => (archive_pass = s)}
-            enterCallback={() => refresh()}
-          >
-            <Show when={wrongPassword()}>
-              <Text color="$danger9">
-                {t("home.toolbar.archive.incorrect_password")}
-              </Text>
-            </Show>
-          </Password>
-        </Match>
-        <Match when={!requiringPassword() && error() === ""}>
-          <Show
-            when={selectedFile()}
-            fallback={
-              <MaybeLoading loading={loading()}>
-                <VStack class="list" w="$full" spacing="$1">
-                  <ListTitle
-                    sort={{ orderBy: orderBy(), reverse: reverse() }}
-                    onSort={({ orderBy, reverse }) =>
-                      orderBy && sortObjs(orderBy, reverse)
-                    }
-                    disableCheckbox
-                  />
-                  <For each={sortedObjs()}>
-                    {(obj, i) => {
-                      const objWithInner = buildObjWithInner(obj)
-                      // Use rawLink to construct the URL for the object
-                      let url = !obj.is_dir ? rawLink(objWithInner) : undefined
-                      let innerPath = buildInnerUrl(obj.name)
-                      return (
-                        <ListItem
-                          obj={obj}
-                          index={i()}
-                          jumpCallback={() =>
-                            setInnerPaths(innerPaths().concat(obj.name))
-                          }
-                          innerPath={innerPath}
-                          url={url}
-                          pass={archive_pass}
-                          onFileClick={() => changeFile(obj.name)}
-                        />
-                      )
-                    }}
-                  </For>
-                  <ContextMenu />
-                </VStack>
-              </MaybeLoading>
-            }
-          >
-            <VStack w="$full" spacing="$2" alignItems="center">
-              <Show when={innerFile()} keyed>
-                {(file) => (
-                  <ArchivePreviewFile.Provider
-                    value={{ obj: file, raw_url: rawLink(file) }}
-                  >
-                    <Show when={currentPreview()}>
-                      <Suspense fallback={<FullLoading />}>
-                        <Dynamic<
-                          Component<{
-                            images: ArchiveObj[]
-                            navigate: (name: string) => void
-                          }>
-                        >
-                          component={currentPreview()?.component}
-                          images={files().filter(
-                            (f) => f.type === ObjType.IMAGE,
-                          )}
-                          navigate={(name: string) => {
-                            changeFile(name)
-                          }}
-                        />
-                      </Suspense>
-                    </Show>
-                    <HStack
-                      w="$full"
-                      justifyContent="center"
-                      spacing="$2"
-                      p="$2"
-                    >
-                      <Show when={previews().length > 1}>
-                        <SelectWrapper
-                          value={currentPreview()?.key || ""}
-                          onChange={(value) =>
-                            setSelectedPreviewKey(String(value))
-                          }
-                          options={previews().map((p) => ({
-                            value: p.key,
-                            label: p.name,
-                          }))}
-                        />
-                      </Show>
-                      <OpenWith />
-                    </HStack>
-                  </ArchivePreviewFile.Provider>
-                )}
+    <VStack class="archive-viewer" spacing="$2" w="$full">
+      <CompactPath
+        parts={[
+          ".",
+          ...innerPaths(),
+          ...(selectedFile() ? [selectedFile()] : []),
+        ]}
+        select={(index) => {
+          setInnerPaths(innerPaths().slice(0, index))
+          changeFile("")
+        }}
+      />
+      <div class="archive-body" ref={archiveBody}>
+        <Switch>
+          <Match when={error() !== ""}>
+            <Error msg={error()} disableColor />
+          </Match>
+          <Match when={requiringPassword()}>
+            <Password
+              title={t("home.toolbar.archive.input_password")}
+              password={() => archive_pass}
+              setPassword={(s) => (archive_pass = s)}
+              enterCallback={() => refresh()}
+            >
+              <Show when={wrongPassword()}>
+                <Text color="$danger9">
+                  {t("home.toolbar.archive.incorrect_password")}
+                </Text>
               </Show>
-            </VStack>
-          </Show>
-        </Match>
-      </Switch>
+            </Password>
+          </Match>
+          <Match when={!requiringPassword() && error() === ""}>
+            <Show
+              when={selectedFile()}
+              fallback={
+                <MaybeLoading loading={loading()}>
+                  <VStack class="list" w="$full" spacing="$1">
+                    <ListTitle
+                      sort={{ orderBy: orderBy(), reverse: reverse() }}
+                      onSort={({ orderBy, reverse }) =>
+                        orderBy && sortObjs(orderBy, reverse)
+                      }
+                      disableCheckbox
+                    />
+                    <For each={sortedObjs()}>
+                      {(obj, i) => {
+                        const objWithInner = buildObjWithInner(obj)
+                        // Use rawLink to construct the URL for the object
+                        let url = !obj.is_dir
+                          ? rawLink(objWithInner)
+                          : undefined
+                        let innerPath = buildInnerUrl(obj.name)
+                        return (
+                          <ListItem
+                            obj={obj}
+                            index={i()}
+                            jumpCallback={() =>
+                              setInnerPaths(innerPaths().concat(obj.name))
+                            }
+                            innerPath={innerPath}
+                            url={url}
+                            pass={archive_pass}
+                            onFileClick={() => changeFile(obj.name)}
+                          />
+                        )
+                      }}
+                    </For>
+                    <ContextMenu />
+                  </VStack>
+                </MaybeLoading>
+              }
+            >
+              <VStack
+                class="archive-file"
+                w="$full"
+                spacing="$2"
+                alignItems="center"
+              >
+                <Show when={innerFile()} keyed>
+                  {(file) => (
+                    <ArchivePreviewFile.Provider
+                      value={{ obj: file, raw_url: rawLink(file) }}
+                    >
+                      <div class="preview-scroll">
+                        <Show when={currentPreview()}>
+                          <Suspense fallback={<FullLoading />}>
+                            <Dynamic<
+                              Component<{
+                                images: ArchiveObj[]
+                                navigate: (name: string) => void
+                              }>
+                            >
+                              component={currentPreview()?.component}
+                              images={files().filter(
+                                (f) => f.type === ObjType.IMAGE,
+                              )}
+                              navigate={(name: string) => {
+                                changeFile(name)
+                              }}
+                            />
+                          </Suspense>
+                        </Show>
+                      </div>
+                      <HStack
+                        w="$full"
+                        justifyContent="center"
+                        spacing="$2"
+                        p="$2"
+                      >
+                        <Show when={previews().length > 1}>
+                          <SelectWrapper
+                            value={currentPreview()?.key || ""}
+                            onChange={(value) =>
+                              setSelectedPreviewKey(String(value))
+                            }
+                            options={previews().map((p) => ({
+                              value: p.key,
+                              label: p.name,
+                            }))}
+                          />
+                        </Show>
+                        <OpenWith />
+                      </HStack>
+                    </ArchivePreviewFile.Provider>
+                  )}
+                </Show>
+              </VStack>
+            </Show>
+          </Match>
+        </Switch>
+      </div>
       <Show when={comment() !== ""}>
         <Divider />
-        <Text w="$full" pl="$1" pr="$1">
+        <Text maxH="15%" overflow="auto" w="$full" pl="$1" pr="$1">
           {comment()}
         </Text>
       </Show>

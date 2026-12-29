@@ -705,8 +705,9 @@ body
   font-variant-numeric: tabular-nums;
 }
 .drive-preview .obj-box {
-  min-height: 55vh;
-  padding: clamp(8px, 1.5vw, 20px);
+  flex: 1 0 0;
+  min-height: min(180px, 100%);
+  padding: 10px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--hope-colors-neutral2);
@@ -966,6 +967,7 @@ body
   touch-action: manipulation;
 }
 .drive-content .list .title,
+.drive-content .archive-body .list-item,
 .drive-content .drive-row .list-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(6ch, 12%) minmax(16ch, 24%);
@@ -974,6 +976,7 @@ body
   padding: 8px 48px 8px 12px;
 }
 .drive-content .list .title > *,
+.drive-content .archive-body .list-item > *,
 .drive-content .drive-row .list-item > * {
   width: 100%;
   min-width: 0;
@@ -1015,6 +1018,7 @@ body
 }
 @media (max-width: 767px) {
   .drive-content .list .title,
+  .drive-content .archive-body .list-item,
   .drive-content .drive-row .list-item {
     grid-template-columns: minmax(0, 1fr) minmax(6ch, 22%);
     column-gap: 6px;
@@ -1339,4 +1343,145 @@ body
   border-radius: 8px;
   font-weight: 600;
   pointer-events: none;
+}
+
+.drive-content.drive-preview {
+  padding: 12px;
+  gap: 10px;
+  container-type: inline-size;
+}
+.drive-preview .drive-tools,
+.drive-preview .drive-actions {
+  flex-wrap: nowrap;
+}
+.drive-preview .drive-tools .nav {
+  flex: 1;
+  min-width: 0;
+}
+.drive-preview .drive-location,
+.drive-preview .drive-location > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.drive-preview .drive-location {
+  max-width: 35%;
+}
+.drive-preview h1 {
+  font-size: 17px;
+  letter-spacing: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-preview .drive-location small,
+.drive-preview .drive-actions {
+  flex: none;
+  white-space: nowrap;
+}
+@container (max-width: 730px) {
+  .back-folder span {
+    display: none;
+  }
+  .drive-actions .back-folder {
+    padding: 8px;
+  }
+}
+@container (max-width: 500px) {
+  .drive-preview .drive-tools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .drive-preview .drive-tools .nav {
+    flex-basis: 100%;
+  }
+  .drive-preview .drive-location {
+    max-width: calc(100% - 100px);
+  }
+}
+
+.compact-path {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  flex: none;
+  font-size: 14px;
+}
+.path-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  white-space: nowrap;
+}
+.path-row.measuring {
+  position: absolute;
+  visibility: hidden;
+}
+.path-row.shortened {
+  width: 100%;
+}
+.path-row > * {
+  flex: none;
+}
+.path-row .nav-link,
+.path-row button {
+  padding: 4px;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.path-row button:disabled,
+.path-row [aria-current] {
+  cursor: default;
+  color: var(--ink);
+}
+.path-row a:hover,
+.path-row button:enabled:hover {
+  background: var(--tint);
+}
+.path-row.shortened > :last-child {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hope-menu__content.path-options {
+  max-height: min(45dvh, 360px);
+  max-width: min(85vw, 420px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.drive-preview .file-viewer,
+.preview-scroll > .archive-viewer,
+.archive-body > .archive-file {
+  height: 100%;
+  min-height: 0;
+}
+.preview-scroll,
+.archive-body {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.preview-scroll > .preview-frame {
+  height: 100%;
+}
+.preview-frame > iframe {
+  display: block;
+}
+.drive-content .archive-body .list-item,
+.drive-content .archive-body .title {
+  padding-inline: 8px;
+}
+.drive-content .archive-body .list > .title {
+  background: var(--hope-colors-neutral2);
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }

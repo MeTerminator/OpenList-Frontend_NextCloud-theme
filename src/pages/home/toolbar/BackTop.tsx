@@ -1,4 +1,4 @@
-import { workspaceScroller } from "~/utils/workspaceScroll"
+import { contentScroller } from "~/utils/workspaceScroll"
 import { createSignal, onCleanup } from "solid-js"
 import { TbArrowUp } from "solid-icons/tb"
 import { useT } from "~/hooks"
@@ -9,7 +9,7 @@ export const useScrollListener = (
 ) => {
   if (options?.immediate) callback()
   const handleScroll = (event: Event) => {
-    if (event.target === workspaceScroller() || event.target === document)
+    if (event.target === contentScroller() || event.target === document)
       callback(event)
   }
   document.addEventListener("scroll", handleScroll, {
@@ -22,7 +22,7 @@ export const useScrollListener = (
 export const BackTop = () => {
   const t = useT()
   const [visible, setVisible] = createSignal(false)
-  useScrollListener(() => setVisible(workspaceScroller().scrollTop > 100), {
+  useScrollListener(() => setVisible(contentScroller().scrollTop > 100), {
     immediate: true,
   })
 
@@ -35,7 +35,7 @@ export const BackTop = () => {
       aria-label={t("home.workspace.back_top")}
       title={t("home.workspace.back_top")}
       onClick={() =>
-        workspaceScroller().scrollTo({
+        contentScroller().scrollTo({
           top: 0,
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
             .matches

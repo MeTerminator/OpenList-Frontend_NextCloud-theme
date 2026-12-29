@@ -23,7 +23,7 @@ const File = () => {
 
   return (
     <Show when={previews.length > 1} fallback={<Download openWith />}>
-      <VStack w="$full" spacing="$2">
+      <VStack class="file-viewer" w="$full" spacing="$2">
         <HStack w="$full" spacing="$2">
           <SelectWrapper
             alwaysShowBorder
@@ -38,11 +38,13 @@ const File = () => {
           />
           <OpenWith />
         </HStack>
-        <ErrorBoundary fallback={(err) => <Error msg={String(err)} />}>
-          <Suspense fallback={<FullLoading />}>
-            <Dynamic component={cur()?.component} />
-          </Suspense>
-        </ErrorBoundary>
+        <div class="preview-scroll">
+          <ErrorBoundary fallback={(err) => <Error msg={String(err)} />}>
+            <Suspense fallback={<FullLoading />}>
+              <Dynamic component={cur()?.component} />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
       </VStack>
     </Show>
   )

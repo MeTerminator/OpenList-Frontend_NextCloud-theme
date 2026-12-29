@@ -1,17 +1,10 @@
-import {
-  Box,
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbProps,
-  BreadcrumbSeparator,
-} from "@hope-ui/solid"
+import { CompactPath } from "./CompactPath"
+import { Box, BreadcrumbProps } from "@hope-ui/solid"
 import { Link, useLocation } from "@solidjs/router"
 import {
   createEffect,
   createMemo,
   createSignal,
-  For,
   on,
   onMount,
   Show,
@@ -19,7 +12,7 @@ import {
 import { folderTabEvents, usePath, useRouter, useT } from "~/hooks"
 import { TbArrowRight, TbHome, TbShare } from "solid-icons/tb"
 import { local, objStore, State } from "~/store"
-import { encodePath, hoverColor, joinBase } from "~/utils"
+import { encodePath, joinBase } from "~/utils"
 
 export const Nav = () => {
   const { pathname, isShare, to } = useRouter()
@@ -116,15 +109,26 @@ export const Nav = () => {
       </Box>
     )
   }
+  const target = (index: number) => {
+    const path = paths()
+      .slice(0, index + 1)
+      .join("/")
+    return isShare() ? "/" + path : path || "/"
+  }
+  const labels = createMemo(() => [
+    t(isShare() ? "manage.sidemenu.shares" : "manage.sidemenu.home"),
+    ...paths().slice(1),
+  ])
   const Breadcrumbs = () => (
-    <Breadcrumb
+    <Box
+      as="nav"
       {...stickyProps}
       background="$background"
       class="nav"
       w="$full"
       onDblClick={(event: MouseEvent) => {
         if (
-          (event.target as Element).closest("a.nav-link") ||
+          (event.target as Element).closest("a, button") ||
           event.button !== 0 ||
           event.ctrlKey ||
           event.metaKey ||
@@ -136,62 +140,43 @@ export const Nav = () => {
         setEditing(true)
       }}
     >
-      <For each={paths()}>
-        {(name, i) => {
-          const isLast = createMemo(() => i() === paths().length - 1)
-          const path = () =>
-            paths()
-              .slice(0, i() + 1)
-              .join("/")
-          const target = () => (isShare() ? "/" + path() : path() || "/")
-          let text = () => name
-          if (!isShare() && text() === "") {
-            text = () => t("manage.sidemenu.home")
-          } else if (isShare() && i() === 0) {
-            text = () => t("manage.sidemenu.shares")
-          }
+      <CompactPath
+        parts={labels()}
+        select={(index) => {
+          setPathAs(target(index))
+          to(encodePath(target(index)))
+        }}
+        render={(index) => {
+          const current = () => index === paths().length - 1
           return (
-            <BreadcrumbItem class="nav-item">
-              <BreadcrumbLink
-                class="nav-link"
-                data-move-path={path() || "/"}
-                {...folderTabEvents(() => {
-                  if (isLast() && objStore.state !== State.Folder) return
-                  return target()
-                })}
-                css={{
-                  wordBreak: "break-all",
-                }}
-                color="unset"
-                _hover={{ backgroundColor: hoverColor(), color: "unset" }}
-                _active={{ transform: "scale(.95)", transition: "0.1s" }}
-                cursor="pointer"
-                p="$1"
-                rounded="$lg"
-                currentPage={isLast()}
-                as={isLast() ? undefined : Link}
-                href={joinBase(encodePath(path()))}
-                onClick={() => {
-                  if (!isLast()) setPathAs(target())
-                }}
-              >
-                <Show when={i() === 0}>
-                  {isShare() ? (
-                    <TbShare aria-hidden="true" />
-                  ) : (
-                    <TbHome aria-hidden="true" />
-                  )}{" "}
-                </Show>
-                {text()}
-              </BreadcrumbLink>
-              <Show when={!isLast()}>
-                <BreadcrumbSeparator class="nav-separator" />
+            <Box
+              class="nav-link"
+              title={labels()[index]}
+              data-move-path={target(index)}
+              {...folderTabEvents(() => {
+                if (current() && objStore.state !== State.Folder) return
+                return target(index)
+              })}
+              aria-current={current() ? "page" : undefined}
+              as={current() ? undefined : Link}
+              href={joinBase(encodePath(target(index)))}
+              onClick={() => {
+                if (!current()) setPathAs(target(index))
+              }}
+            >
+              <Show when={index === 0}>
+                {isShare() ? (
+                  <TbShare aria-hidden="true" />
+                ) : (
+                  <TbHome aria-hidden="true" />
+                )}
               </Show>
-            </BreadcrumbItem>
+              {labels()[index]}
+            </Box>
           )
         }}
-      </For>
-    </Breadcrumb>
+      />
+    </Box>
   )
   return (
     <Show when={editing()} fallback={<Breadcrumbs />}>

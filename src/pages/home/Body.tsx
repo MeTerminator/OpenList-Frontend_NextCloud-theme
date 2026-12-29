@@ -41,14 +41,19 @@ export const Body = () => {
       class="body drive-content"
       classList={{ "drive-preview": objStore.state === State.File }}
     >
-      <Nav />
+      <Show when={objStore.state !== State.File}>
+        <Nav />
+      </Show>
       <div class="drive-tools">
+        <Show when={objStore.state === State.File}>
+          <Nav />
+        </Show>
         <div class="drive-location">
           <Show when={objStore.state === State.File}>
-            <FileGlyph obj={objStore.obj} />
+            <FileGlyph obj={objStore.obj} size={26} />
           </Show>
           <div>
-            <h1>
+            <h1 title={title()}>
               {objStore.state === State.File
                 ? objStore.obj.name || title()
                 : title()}
@@ -66,11 +71,13 @@ export const Body = () => {
             }
           >
             <button
-              class="drive-action"
+              class="drive-action back-folder"
+              aria-label={t("home.workspace.back_folder")}
+              title={t("home.workspace.back_folder")}
               onClick={() => to(encodePath(pathDir(pathname()) || "/"))}
             >
               <TbArrowLeft />
-              {t("home.workspace.back_folder")}
+              <span>{t("home.workspace.back_folder")}</span>
             </button>
           </Show>
           <Show when={objStore.state === State.Folder}>
