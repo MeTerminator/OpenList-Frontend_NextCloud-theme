@@ -18,6 +18,7 @@ import {
   onCleanup,
   onMount,
 } from "solid-js"
+import { SwitchColorMode } from "./SwitchColorMode"
 import { useRouter, useT } from "~/hooks"
 import {
   mediaEnabled,
@@ -38,13 +39,11 @@ import {
   TbLayoutSidebarLeftExpand,
   TbLogin,
   TbLogout,
-  TbMoon,
   TbSettings,
   TbMovie,
   TbMusic,
   TbPalette,
   TbPhoto,
-  TbSun,
 } from "solid-icons/tb"
 import { changeToken, handleResp, notify, r } from "~/utils"
 import {
@@ -72,7 +71,7 @@ interface NavEntry {
  */
 export const MediaSidebar = () => {
   const t = useT()
-  const { colorMode, toggleColorMode } = useColorMode()
+  const { colorMode } = useColorMode()
   const { pathname, to } = useRouter()
   const [showPalette, setShowPalette] = createSignal(false)
   const [loggingOut, setLoggingOut] = createSignal(false)
@@ -307,26 +306,7 @@ export const MediaSidebar = () => {
                 alignItems="center"
                 justifyContent="flex-end"
               >
-                <Tooltip
-                  label={colorMode() === "dark" ? "Light mode" : "Dark mode"}
-                >
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    colorScheme="neutral"
-                    w="$6"
-                    h="$6"
-                    minW="$6"
-                    p="0"
-                    aria-label="toggle color mode"
-                    onClick={toggleColorMode}
-                  >
-                    <Icon
-                      as={colorMode() === "dark" ? TbSun : TbMoon}
-                      boxSize="$4"
-                    />
-                  </Button>
-                </Tooltip>
+                <SwitchColorMode compact />
                 <Show
                   when={UserMethods.is_guest(me())}
                   fallback={

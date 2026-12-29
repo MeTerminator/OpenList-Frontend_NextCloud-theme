@@ -18,7 +18,7 @@ import {
   Switch,
 } from "solid-js"
 import { Portal } from "solid-js/web"
-import { Error, FullScreenLoading } from "~/components"
+import { Error, FullScreenLoading, useSystemTheme } from "~/components"
 import { useLoading, useRouter, useT } from "~/hooks"
 import { setSettings } from "~/store"
 import { setArchiveExtensions } from "~/store/archive"
@@ -66,6 +66,7 @@ const MusicPlayer = lazy(() =>
 )
 
 const App: Component = () => {
+  useSystemTheme()
   const { colorMode } = useColorMode()
   const t = useT()
   globalStyles()
