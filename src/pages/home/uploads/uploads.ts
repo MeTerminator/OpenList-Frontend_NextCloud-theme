@@ -52,7 +52,8 @@ export const getUploads = (): Pick<Uploader, "name" | "upload">[] => {
     name,
     upload: withRapidUpload(
       upload,
-      async (file, progress) => (await calculateHash(file, progress, true)).md5,
+      async (file, progress, signal) =>
+        (await calculateHash(file, progress, true, signal)).md5,
       (headers): PResp<{ reuse: boolean } | null> =>
         r.post("/fs/rapid_upload", undefined, {
           headers: { ...headers, Password: password() },

@@ -1,11 +1,42 @@
-import { ext, recordToArray, strToRegExp } from "~/utils"
+import { assetPath, ext, recordToArray, strToRegExp } from "~/utils"
 import { setBackendKind } from "~/utils/backend"
 
 const settings: Record<string, string> = {}
 
+const LEGACY_LOGO_MAP: Record<string, string> = {
+  "https://res.oplist.org/logo/logo.svg": "static/logo/logo.svg",
+  "https://cdn.oplist.org/gh/OpenListTeam/Logo@main/logo.svg":
+    "static/logo/logo.svg",
+  "https://res.oplist.org/logo/logo.png": "static/logo/logo.png",
+  "https://res.oplist.org/logo/512x512.png": "static/logo/512x512.png",
+}
+
+const normalizeSettingValue = (key: string, value: string): string => {
+  if (key === "logo" || key === "favicon" || key === "audio_cover") {
+    return value
+      .split("\n")
+      .map((line) => {
+        const trimmed = line.trim()
+        const local = LEGACY_LOGO_MAP[trimmed]
+        return local ? assetPath(local) : line
+      })
+      .join("\n")
+  }
+  if (
+    key === "iframe_previews" &&
+    value.includes("https://res.oplist.org/epub.js/viewer.html")
+  ) {
+    return value.replaceAll(
+      "https://res.oplist.org/epub.js/viewer.html",
+      assetPath("static/epub.js/viewer.html"),
+    )
+  }
+  return value
+}
+
 export const setSettings = (items: Record<string, string>) => {
   Object.keys(items).forEach((key) => {
-    settings[key] = items[key]
+    settings[key] = normalizeSettingValue(key, items[key])
   })
   // Detect backend kind (Go backend never returns the "backend" field)
   setBackendKind(settings["backend"])

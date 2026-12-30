@@ -19,7 +19,7 @@ declare global {
 const PPTViewerApp = () => {
   const t = useT()
   const { currentObjLink } = useLink()
-  const { npm, pptBasePath } = useCDN()
+  const { jszipPath, pptBasePath } = useCDN()
   const [loading, setLoading] = createSignal(true)
   const [error, setError] = createSignal(false)
   // null = auto-fit, number = manual zoom level
@@ -59,10 +59,7 @@ const PPTViewerApp = () => {
       // 使用JSZip 2.x版本，不支持3.x
       // 加载前清理其他版本的 jszip，避免全局变量冲突
       document.getElementById("jszip-3.10.1-script")?.remove()
-      await loadScriptIIFE(
-        npm("jszip", "2.6.1", "dist/jszip.min.js"),
-        "jszip-2.6.1-script",
-      )
+      await loadScriptIIFE(jszipPath("2.6.1"), "jszip-2.6.1-script")
       await loadScriptIIFE(`${baseUrl}/js/filereader.js`, "filereader-script")
       await loadScriptIIFE(`${baseUrl}/js/d3.min.js`, "d3-script")
       await loadScriptIIFE(`${baseUrl}/js/nv.d3.min.js`, "nv-d3-script")

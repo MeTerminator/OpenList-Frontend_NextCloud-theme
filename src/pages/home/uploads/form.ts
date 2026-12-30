@@ -1,8 +1,9 @@
-import { password } from "~/store"
+import { getSettingNumber, password } from "~/store"
 import { EmptyResp } from "~/types"
 import { r } from "~/utils"
 import { seedUploadHeaders, SetUpload, Upload } from "./types"
-import { calculateHash } from "./util"
+import { calculateRapidHashes } from "./util"
+import { tryResumableUpload } from "./resumable-client"
 export const FormUpload: Upload = async (
   uploadPath: string,
   file: File,
@@ -12,7 +13,29 @@ export const FormUpload: Upload = async (
   rapid = false,
   seedOptions,
   precomputedMd5,
+  hashSignal,
+  resumable,
 ): Promise<undefined> => {
+  const chunkSizeBytes =
+    Math.max(1, getSettingNumber("multipart_chunk_size", 10)) * 1024 * 1024
+  if (
+    await tryResumableUpload({
+      appendMode: "form-chunked",
+      uploadPath,
+      file,
+      setUpload,
+      asTask,
+      overwrite,
+      rapid,
+      seedOptions,
+      precomputedMd5,
+      hashSignal,
+      resumable,
+      chunkSizeBytes,
+    })
+  ) {
+    return
+  }
   let oldTimestamp = new Date().valueOf()
   let oldLoaded = 0
   const form = new FormData()
@@ -29,13 +52,12 @@ export const FormUpload: Upload = async (
   if (precomputedMd5) {
     headers["X-File-Md5"] = precomputedMd5
   } else if (rapid) {
-    setUpload("status", "hashing")
-    const { md5, sha1, sha256 } = await calculateHash(file, (p) => {
-      setUpload("progress", p | 0)
-    })
-    headers["X-File-Md5"] = md5
-    headers["X-File-Sha1"] = sha1
-    headers["X-File-Sha256"] = sha256
+    const hashes = await calculateRapidHashes(file, setUpload, hashSignal)
+    if (hashes) {
+      headers["X-File-Md5"] = hashes.md5
+      headers["X-File-Sha1"] = hashes.sha1
+      headers["X-File-Sha256"] = hashes.sha256
+    }
   }
   setUpload("status", "uploading")
   const resp: EmptyResp = await r.put("/fs/form", form, {

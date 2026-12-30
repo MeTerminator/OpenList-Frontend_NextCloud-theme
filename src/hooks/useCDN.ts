@@ -32,10 +32,16 @@ export const useCDN = () => {
 
   const fontsPath = () => `${staticPath}/fonts`
 
-  // Office preview libs — always served from resource CDN (not bundled locally)
-  const pptBasePath = () => res("ppt.js")
-  const docxPreviewPath = () => res("docxjs/dist/docx-preview.min.js")
-  const excelJSPath = () => res("exceljs/exceljs.min.js")
+  const jszipPath = (version: "2.6.1" | "3.10.1") =>
+    `${staticPath}/jszip/${version}/jszip.min.js`
+
+  const fflatePath = () => `${staticPath}/fflate/index.js`
+
+  // Preview libs served locally to minimize external CDN requests
+  const pptBasePath = () => `${staticPath}/ppt.js`
+  const docxPreviewPath = () => `${staticPath}/docx-preview/docx-preview.min.js`
+  const excelJSPath = () => `${staticPath}/exceljs/exceljs.min.js`
+  // Legacy Flash WASM (~28 MiB) stays on resource CDN
   const rufflePath = () => res("ruffle/ruffle.js")
 
   return {
@@ -47,6 +53,8 @@ export const useCDN = () => {
     libHeifPath,
     libAssPath,
     fontsPath,
+    jszipPath,
+    fflatePath,
     pptBasePath,
     docxPreviewPath,
     excelJSPath,

@@ -2,8 +2,9 @@ import { getSettingNumber, password } from "~/store"
 import { Resp } from "~/types"
 import { r } from "~/utils"
 import { seedUploadHeaders, SetUpload, Upload } from "./types"
-import { calculateHash } from "./util"
+import { calculateRapidHashes } from "./util"
 import { StreamUpload } from "./stream"
+import { tryResumableUpload } from "./resumable-client"
 
 type MultipartState =
   | "receiving"
@@ -74,6 +75,8 @@ export const MultipartUpload: Upload = async (
   rapid = false,
   seedOptions,
   precomputedMd5,
+  hashSignal,
+  resumable,
 ): Promise<Error | undefined> => {
   // a single-chunk multipart upload costs 3 requests where Stream costs 1,
   // and small files pass CDN body limits anyway — silently fall back
@@ -89,7 +92,28 @@ export const MultipartUpload: Upload = async (
       rapid,
       seedOptions,
       precomputedMd5,
+      hashSignal,
+      resumable,
     )
+  }
+
+  if (
+    await tryResumableUpload({
+      appendMode: "stream-chunked",
+      uploadPath,
+      file,
+      setUpload,
+      asTask: false,
+      overwrite,
+      rapid,
+      seedOptions,
+      precomputedMd5,
+      hashSignal,
+      resumable,
+      chunkSizeBytes: fallbackThreshold,
+    })
+  ) {
+    return
   }
 
   const initHeaders: Record<string, string | number> = {
@@ -107,13 +131,12 @@ export const MultipartUpload: Upload = async (
   if (precomputedMd5) {
     initHeaders["X-File-Md5"] = precomputedMd5
   } else if (rapid) {
-    setUpload("status", "hashing")
-    const { md5, sha1, sha256 } = await calculateHash(file, (p) => {
-      setUpload("progress", p | 0)
-    })
-    initHeaders["X-File-Md5"] = md5
-    initHeaders["X-File-Sha1"] = sha1
-    initHeaders["X-File-Sha256"] = sha256
+    const hashes = await calculateRapidHashes(file, setUpload, hashSignal)
+    if (hashes) {
+      initHeaders["X-File-Md5"] = hashes.md5
+      initHeaders["X-File-Sha1"] = hashes.sha1
+      initHeaders["X-File-Sha256"] = hashes.sha256
+    }
   }
 
   setUpload("status", "uploading")
@@ -148,6 +171,8 @@ export const MultipartUpload: Upload = async (
       rapid,
       seedOptions,
       precomputedMd5,
+      hashSignal,
+      undefined,
     )
   }
   const uploadId = session.upload_id

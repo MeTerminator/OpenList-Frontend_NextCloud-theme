@@ -25,7 +25,13 @@ import {
 import { SwitchColorMode, SwitchLanguageWhite } from "~/components"
 import { useLoading, useT, useTitle } from "~/hooks"
 import { getSetting } from "~/store"
-import { base_path, r, notify, handleRespWithoutAuthAndNotify } from "~/utils"
+import {
+  assetPath,
+  base_path,
+  r,
+  notify,
+  handleRespWithoutAuthAndNotify,
+} from "~/utils"
 import {
   EmptyResp,
   InitSetupError,
@@ -65,7 +71,7 @@ const READY_POLL_MS = 1_000
  * 这里改用 CDN 上的绝对地址：不依赖后端、不依赖 settings，且初始化页面必然
  * 处在「还没配置好站点设置」的状态，用官方 logo 是唯一确定的选项。
  */
-const INIT_LOGO_FALLBACK = "https://res.oplist.org/logo/logo.png"
+const initLogoFallback = () => assetPath("static/logo/logo.png")
 
 /**
  * 解析配置中的 logo 列表（首行亮色、末行暗色）。
@@ -85,8 +91,8 @@ const Init = () => {
   // 初始化阶段 settings 为空 -> 回退到绝对地址，避免空 src。
   const logos = resolveLogos()
   const logo = useColorModeValue(
-    logos[0] ?? INIT_LOGO_FALLBACK,
-    logos[logos.length - 1] ?? INIT_LOGO_FALLBACK,
+    logos[0] ?? initLogoFallback(),
+    logos[logos.length - 1] ?? initLogoFallback(),
   )
   const t = useT()
   const title = createMemo(

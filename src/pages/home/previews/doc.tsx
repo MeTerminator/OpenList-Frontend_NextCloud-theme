@@ -19,7 +19,7 @@ declare global {
 const DocViewerApp = () => {
   const t = useT()
   const { currentObjLink } = useLink()
-  const { npm, docxPreviewPath } = useCDN()
+  const { jszipPath, docxPreviewPath } = useCDN()
   const [loading, setLoading] = createSignal(true)
   const [error, setError] = createSignal(false)
   // null = auto-fit, number = manual zoom level
@@ -36,10 +36,7 @@ const DocViewerApp = () => {
       // 加载jszip和docx-preview库
       // 加载前清理其他版本的 jszip，避免全局变量冲突
       document.getElementById("jszip-2.6.1-script")?.remove()
-      await loadScriptIIFE(
-        npm("jszip", "3.10.1", "dist/jszip.min.js"),
-        "jszip-3.10.1-script",
-      )
+      await loadScriptIIFE(jszipPath("3.10.1"), "jszip-3.10.1-script")
       await loadScriptIIFE(docxPreviewPath(), "docx-preview-script")
 
       // 等待docx库加载完成

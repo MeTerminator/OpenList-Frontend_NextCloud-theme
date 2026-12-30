@@ -27,6 +27,10 @@ export default defineConfig({
           dest: "static/monaco-editor",
         },
         {
+          src: "node_modules/docx-preview/dist/docx-preview.min.js",
+          dest: "static/docx-preview",
+        },
+        {
           src: "node_modules/katex/dist/katex.min.css",
           dest: "static/katex",
         },

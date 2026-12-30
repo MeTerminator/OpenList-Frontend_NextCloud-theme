@@ -274,6 +274,10 @@ export const [uploadConfig, setUploadConfig] = createStore({
   asTask: false,
   overwrite: false,
   rapid: true,
+  resumable: true,
+  resumableMode: "append" as "append" | "session",
+  resumableChunkSizeMB: 20,
+  resumableVerifyHash: false,
 })
 
 export const [shouldKeepState, setShouldKeepState] = createSignal(false)

@@ -12,6 +12,7 @@ import {
   Stack,
   SimpleGrid,
   Divider,
+  Input,
 } from "@hope-ui/solid"
 import { createMemo, createSignal, For, Show, onCleanup } from "solid-js"
 import { useRouter, useT } from "~/hooks"
@@ -33,7 +34,7 @@ import {
 import { useUploadDrop } from "./useUploadDrop"
 import "./upload.css"
 import { useUploadQueue } from "./useUploadQueue"
-import { UploadFileProps, StatusBadge } from "./types"
+import { UploadFileProps, StatusBadge, ResumableUploadMode } from "./types"
 import { SelectWrapper } from "~/components"
 import { getUploads } from "./uploads"
 import { SeedFormat, SeedHashAlgorithm, SeedHashMatrix } from "~/types"
@@ -46,7 +47,12 @@ function finishTransition(element: Element, done: () => void) {
   void Promise.allSettled(animations).then(done)
 }
 
-const UploadFile = (props: UploadFileProps & { onRetry?: () => void }) => {
+const UploadFile = (
+  props: UploadFileProps & {
+    onRetry?: () => void
+    onDirectUpload?: () => void
+  },
+) => {
   const t = useT()
   return (
     <VStack
@@ -82,6 +88,16 @@ const UploadFile = (props: UploadFileProps & { onRetry?: () => void }) => {
           </Show>
         </HStack>
         <HStack spacing="$2">
+          <Show when={props.status === "hashing" && props.onDirectUpload}>
+            <Button
+              compact
+              size="xs"
+              colorScheme="accent"
+              onClick={() => props.onDirectUpload?.()}
+            >
+              {t("home.upload.direct_upload")}
+            </Button>
+          </Show>
           <Show when={props.status === "error" && props.onRetry}>
             <Button
               compact
@@ -151,6 +167,8 @@ const Upload = (props: { enabled?: boolean }) => {
       : curUploader()
   const asTaskUnsupported = () =>
     sidecars().length > 0 || effectiveUploader()?.name === "Multipart"
+  const resumableUnsupported = () =>
+    sidecars().length > 0 || effectiveUploader()?.name === "HTTP Direct"
   const effectiveSeedMatrix = (): SeedHashMatrix => ({
     md5: sidecars().includes("cas")
       ? { whole: true, pieces: true }
@@ -184,6 +202,18 @@ const Upload = (props: { enabled?: boolean }) => {
     asTask: !asTaskUnsupported() && uploadConfig.asTask,
     overwrite: uploadConfig.overwrite,
     rapid: uploadConfig.rapid,
+    resumable: {
+      enabled: !resumableUnsupported() && uploadConfig.resumable,
+      mode: uploadConfig.resumableMode,
+      chunkSizeMB: Math.min(
+        1024,
+        Math.max(
+          1,
+          Math.floor(Number(uploadConfig.resumableChunkSizeMB) || 20),
+        ),
+      ),
+      verifyHash: uploadConfig.resumableVerifyHash,
+    },
     seed: {
       formats: sidecars(),
       hash_matrix: effectiveSeedMatrix(),
@@ -195,6 +225,7 @@ const Upload = (props: { enabled?: boolean }) => {
     done,
     add,
     retry,
+    skipHash,
     clear,
     failed,
     succeeded,
@@ -227,6 +258,7 @@ const Upload = (props: { enabled?: boolean }) => {
       <Stack
         spacing={{ "@initial": "$2", "@md": "$4" }}
         direction={{ "@initial": "column", "@md": "row" }}
+        flexWrap="wrap"
       >
         <Checkbox
           checked={!asTaskUnsupported() && uploadConfig.asTask}
@@ -256,6 +288,79 @@ const Upload = (props: { enabled?: boolean }) => {
           {t("home.upload.try_rapid")}
         </Checkbox>
       </Stack>
+      <Divider w="$full" />
+      <VStack w="$full" alignItems="stretch" spacing="$2">
+        <Text fontSize="$sm" fontWeight="$semibold">
+          {t("home.upload.resumable_settings")}
+        </Text>
+        <Checkbox
+          checked={!resumableUnsupported() && uploadConfig.resumable}
+          disabled={resumableUnsupported()}
+          onChange={() => {
+            setUploadConfig({ resumable: !uploadConfig.resumable })
+          }}
+        >
+          {t("home.upload.resumable_enable")}
+        </Checkbox>
+        <Show when={!resumableUnsupported() && uploadConfig.resumable}>
+          <SelectWrapper
+            value={uploadConfig.resumableMode}
+            onChange={(value) =>
+              setUploadConfig({
+                resumableMode: value as ResumableUploadMode,
+              })
+            }
+            options={[
+              {
+                label: t("home.upload.resumable_mode_append"),
+                value: "append",
+              },
+              {
+                label: t("home.upload.resumable_mode_session"),
+                value: "session",
+              },
+            ]}
+          />
+          <Show when={uploadConfig.resumableMode === "session"}>
+            <HStack spacing="$2" alignItems="center">
+              <Text fontSize="$sm" css={{ whiteSpace: "nowrap" }}>
+                {t("home.upload.resumable_chunk_size")}
+              </Text>
+              <Input
+                type="number"
+                size="sm"
+                w="$24"
+                min={1}
+                max={1024}
+                value={String(uploadConfig.resumableChunkSizeMB)}
+                onInput={(e) => {
+                  const raw = Math.floor(Number(e.currentTarget.value))
+                  if (!Number.isFinite(raw)) return
+                  setUploadConfig({
+                    resumableChunkSizeMB: Math.min(1024, Math.max(1, raw)),
+                  })
+                }}
+              />
+              <Text fontSize="$sm" color="$neutral10">
+                MiB
+              </Text>
+            </HStack>
+          </Show>
+          <Checkbox
+            checked={uploadConfig.resumableVerifyHash}
+            onChange={() => {
+              setUploadConfig({
+                resumableVerifyHash: !uploadConfig.resumableVerifyHash,
+              })
+            }}
+          >
+            {t("home.upload.resumable_verify_hash")}
+          </Checkbox>
+          <Text fontSize="$xs" color="$neutral10">
+            {t("home.upload.resumable_verify_hash_hint")}
+          </Text>
+        </Show>
+      </VStack>
       <Divider w="$full" />
       <VStack w="$full" alignItems="stretch" spacing="$2">
         <Text fontSize="$sm" fontWeight="$semibold">
@@ -482,6 +587,7 @@ const Upload = (props: { enabled?: boolean }) => {
                             <UploadFile
                               {...job.row}
                               onRetry={() => retry(job)}
+                              onDirectUpload={() => skipHash(job)}
                             />
                           )}
                         </For>

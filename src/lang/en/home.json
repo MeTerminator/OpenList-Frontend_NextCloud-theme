@@ -340,6 +340,15 @@
   "upload": {
     "add_as_task": "Add as task",
     "try_rapid": "Try rapid",
+    "resumable": "Resumable upload",
+    "resumable_settings": "Resumable upload settings",
+    "resumable_enable": "Enable resumable upload",
+    "resumable_mode": "Resumable upload mode",
+    "resumable_mode_append": "Single-file append (Local / SFTP / SMB)",
+    "resumable_mode_session": "Chunked upload session (All storages)",
+    "resumable_chunk_size": "Chunk size (MiB)",
+    "resumable_verify_hash": "Verify hash after upload",
+    "resumable_verify_hash_hint": "Effective for Local / SFTP / SMB only. Single-file append verifies whole-file SHA-256; chunked session verifies both each chunk and whole-file SHA-256.",
     "upload-tips": "Drag files here to upload, or click:",
     "release": "Release to upload",
     "no_files_drag": "No files were dragged in.",
@@ -354,6 +363,7 @@
     "back": "Back to Upload",
     "clear_done": "Clear Done",
     "retry": "Retry",
+    "direct_upload": "Direct upload",
     "sidecars": "Generate transfer seed sidecars",
     "sidecars_hint": "Sidecars are disabled by default and generated after each upload completes."
   },

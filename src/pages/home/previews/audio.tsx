@@ -7,7 +7,7 @@ import { onCleanup, onMount } from "solid-js"
 import { useLink, useRouter, useTitle } from "~/hooks"
 import { getMainColor, getSetting, getSettingBool } from "~/store"
 import { ObjType, StoreObj } from "~/types"
-import { baseName, fsGet } from "~/utils"
+import { assetPath, baseName, fsGet } from "~/utils"
 
 const Preview = () => {
   const objStore = usePreviewFile()
@@ -42,7 +42,7 @@ const Preview = () => {
       cover =
         obj.thumb ||
         getSetting("audio_cover") ||
-        "https://res.oplist.org/logo/logo.svg"
+        assetPath("static/logo/logo.svg")
     }
     const audio = {
       name: obj.name,

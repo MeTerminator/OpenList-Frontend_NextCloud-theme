@@ -39,6 +39,15 @@ export const StatusBadge = {
   error: "danger",
 } as const
 export type SetUpload = (key: keyof UploadFileProps, value: any) => void
+export type ResumableUploadMode = "append" | "session"
+
+export interface UploadResumableConfig {
+  enabled: boolean
+  mode: ResumableUploadMode
+  chunkSizeMB: number
+  verifyHash: boolean
+}
+
 export type Upload = (
   uploadPath: string,
   file: File,
@@ -48,4 +57,6 @@ export type Upload = (
   rapid: boolean,
   seedOptions?: UploadSeedOptions,
   precomputedMd5?: string,
+  hashSignal?: AbortSignal,
+  resumable?: UploadResumableConfig,
 ) => Promise<Error | undefined>

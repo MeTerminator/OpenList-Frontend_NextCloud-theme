@@ -4,7 +4,11 @@ import type { Upload } from "./types"
 type Probe = (
   headers: Record<string, string>,
 ) => Promise<Resp<{ reuse: boolean } | null>>
-type Digest = (file: File, progress: (value: number) => void) => Promise<string>
+type Digest = (
+  file: File,
+  progress: (value: number) => void,
+  signal?: AbortSignal,
+) => Promise<string>
 
 // Capture the destination when the batch is queued. The user may navigate
 // to a different mount before this job starts.
@@ -13,16 +17,47 @@ export function withRapidUpload(
   digest: Digest,
   probe: Probe,
 ): Upload {
-  return async (path, file, set, task, overwrite, rapid, seed) => {
+  return async (
+    path,
+    file,
+    set,
+    task,
+    overwrite,
+    rapid,
+    seed,
+    _precomputedMd5,
+    hashSignal,
+    resumable,
+  ) => {
     if (!rapid || !file.size || seed?.formats.length) {
-      return upload(path, file, set, task, overwrite, rapid, seed)
+      return upload(
+        path,
+        file,
+        set,
+        task,
+        overwrite,
+        rapid,
+        seed,
+        undefined,
+        hashSignal,
+        resumable,
+      )
     }
     let md5: string | undefined
-    set("status", "hashing")
-    try {
-      md5 = await digest(file, (p) => set("progress", Math.floor(p)))
-    } catch {
-      // A browser without worker support can still upload normally.
+    if (!hashSignal?.aborted) {
+      set("status", "hashing")
+      try {
+        md5 = await digest(
+          file,
+          (p) => set("progress", Math.floor(p)),
+          hashSignal,
+        )
+      } catch {
+        // A browser without worker support or an aborted hash can still upload normally.
+      }
+    }
+    if (hashSignal?.aborted) {
+      md5 = undefined
     }
     if (md5) {
       set("status", "backending")
@@ -42,6 +77,17 @@ export function withRapidUpload(
       }
     }
     set("progress", 0)
-    return upload(path, file, set, task, overwrite, false, seed, md5)
+    return upload(
+      path,
+      file,
+      set,
+      task,
+      overwrite,
+      false,
+      seed,
+      md5,
+      hashSignal,
+      resumable,
+    )
   }
 }

@@ -1,4 +1,5 @@
-import { UploadFileProps } from "./types"
+import { sha256 } from "hash-wasm"
+import { SetUpload, UploadFileProps } from "./types"
 import type { WorkerMessage } from "./hash-worker"
 import HashWorker from "./hash-worker?worker&inline"
 
@@ -40,21 +41,36 @@ export const File2Upload = (file: File): UploadFileProps => {
   }
 }
 
-export const calculateHash = async (
-  file: File,
-  onProgress?: (progress: number) => void,
-  md5Only = false,
+const runHashWorker = async (
+  file: Blob,
+  opts: {
+    onProgress?: (progress: number) => void
+    md5Only?: boolean
+    sha256Only?: boolean
+    signal?: AbortSignal
+  },
 ) => {
+  const { onProgress, md5Only = false, sha256Only = false, signal } = opts
+  if (signal?.aborted) {
+    throw new DOMException("Hash calculation aborted", "AbortError")
+  }
   return new Promise<{ md5: string; sha1: string; sha256: string }>(
     (resolve, reject) => {
       const worker = new HashWorker()
 
-      const terminate = (fn: () => void) => {
+      const cleanup = () => {
+        signal?.removeEventListener("abort", onAbort)
         worker.terminate()
-        fn()
       }
 
-      worker.postMessage({ file, md5Only })
+      const onAbort = () => {
+        cleanup()
+        reject(new DOMException("Hash calculation aborted", "AbortError"))
+      }
+
+      signal?.addEventListener("abort", onAbort, { once: true })
+
+      worker.postMessage({ file, md5Only, sha256Only })
 
       worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
         const data = e.data
@@ -63,15 +79,90 @@ export const calculateHash = async (
             onProgress?.(data.progress)
             break
           case "result":
-            terminate(() => resolve(data.hash))
+            cleanup()
+            resolve(data.hash)
             break
           case "error":
-            terminate(() => reject(new Error(data.error)))
+            cleanup()
+            reject(new Error(data.error))
             break
         }
       }
 
-      worker.onerror = (e) => terminate(() => reject(e))
+      worker.onerror = (e) => {
+        cleanup()
+        reject(e)
+      }
     },
   )
+}
+
+export const calculateHash = async (
+  file: File,
+  onProgress?: (progress: number) => void,
+  md5Only = false,
+  signal?: AbortSignal,
+) => runHashWorker(file, { onProgress, md5Only, signal })
+
+export const calculateSha256 = async (
+  blob: Blob,
+  onProgress?: (progress: number) => void,
+  signal?: AbortSignal,
+): Promise<string> => {
+  const result = await runHashWorker(blob, {
+    onProgress,
+    sha256Only: true,
+    signal,
+  })
+  return result.sha256
+}
+
+export const computeSampleFingerprint = async (file: File): Promise<string> => {
+  const sampleSize = 64 * 1024
+  const size = file.size
+  const parts: Uint8Array[] = [new TextEncoder().encode(`${size}:`)]
+  const readSlice = async (start: number, end: number) => {
+    const buf = await file.slice(start, end).arrayBuffer()
+    parts.push(new Uint8Array(buf))
+  }
+  if (size <= sampleSize * 3) {
+    await readSlice(0, size)
+  } else {
+    const mid = Math.floor((size - sampleSize) / 2)
+    await readSlice(0, sampleSize)
+    await readSlice(mid, mid + sampleSize)
+    await readSlice(size - sampleSize, size)
+  }
+  let total = 0
+  for (const p of parts) total += p.byteLength
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const p of parts) {
+    merged.set(p, offset)
+    offset += p.byteLength
+  }
+  return sha256(merged)
+}
+
+export const calculateRapidHashes = async (
+  file: File,
+  setUpload: SetUpload,
+  signal?: AbortSignal,
+): Promise<{ md5: string; sha1: string; sha256: string } | undefined> => {
+  if (signal?.aborted) return undefined
+  setUpload("status", "hashing")
+  try {
+    return await calculateHash(
+      file,
+      (p) => setUpload("progress", p | 0),
+      false,
+      signal,
+    )
+  } catch (error) {
+    if (signal?.aborted) {
+      setUpload("progress", 0)
+      return undefined
+    }
+    throw error
+  }
 }

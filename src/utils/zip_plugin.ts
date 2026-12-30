@@ -1,4 +1,5 @@
 import { PluginItem, PluginType } from "~/types"
+import { assetPath } from "./config"
 import { loadScriptIIFE } from "./load_external"
 import { DEFAULT_ZIP_LIMITS, ZipLimitError, extractZipNative } from "./zip_read"
 
@@ -175,10 +176,7 @@ async function extractZipFallback(
   buffer: ArrayBuffer,
 ): Promise<Record<string, Uint8Array>> {
   if (typeof window !== "undefined" && !(window as any).fflate) {
-    await loadScriptIIFE(
-      "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js",
-      "fflate-lib",
-    )
+    await loadScriptIIFE(assetPath("static/fflate/index.js"), "fflate-lib")
   }
   const fflate = (window as any).fflate
   if (!fflate) {

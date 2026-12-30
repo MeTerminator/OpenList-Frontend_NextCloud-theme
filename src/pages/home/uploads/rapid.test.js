@@ -69,3 +69,34 @@ test("disabled rapid uploads and sidecars keep the original uploader", async () 
     ["body", file, true, undefined],
   ])
 })
+test("aborting hash skips rapid probe and uploads body directly", async () => {
+  const calls = []
+  const controller = new AbortController()
+  const run = withRapidUpload(
+    async (...args) => {
+      calls.push(["body", args[1], args[5], args[7]])
+    },
+    async (_file, _progress, signal) => {
+      calls.push("hash")
+      controller.abort()
+      assert.equal(signal?.aborted, true)
+      throw new DOMException("Hash calculation aborted", "AbortError")
+    },
+    async () => {
+      calls.push("probe")
+      return { code: 200, data: { reuse: true } }
+    },
+  )
+  await run(
+    path,
+    file,
+    () => {},
+    false,
+    false,
+    true,
+    undefined,
+    undefined,
+    controller.signal,
+  )
+  assert.deepEqual(calls, ["hash", ["body", file, false, undefined]])
+})

@@ -3,7 +3,7 @@ import { createStore } from "solid-js/store"
 import { usePath, useRouter, useT } from "~/hooks"
 import { notify, pathJoin } from "~/utils"
 import { File2Upload } from "./util"
-import type { Upload, UploadSeedOptions } from "./types"
+import type { Upload, UploadResumableConfig, UploadSeedOptions } from "./types"
 
 interface Batch {
   folder: string
@@ -11,6 +11,7 @@ interface Batch {
   asTask: boolean
   overwrite: boolean
   rapid: boolean
+  resumable: UploadResumableConfig
   seed: UploadSeedOptions
 }
 
@@ -21,7 +22,13 @@ export function useUploadQueue(enabled: () => boolean) {
   const makeJob = (file: File, batch: Batch) => {
     const [row, update] = createStore(File2Upload(file))
     update("path", pathJoin(batch.folder, row.path))
-    return { row, update, batch, file: file as File | undefined }
+    return {
+      row,
+      update,
+      batch,
+      file: file as File | undefined,
+      hashAbort: undefined as AbortController | undefined,
+    }
   }
   type Job = ReturnType<typeof makeJob>
   const [jobs, setJobs] = createSignal<Job[]>([])
@@ -53,6 +60,8 @@ export function useUploadQueue(enabled: () => boolean) {
   const run = async (job: Job) => {
     const { row, update, batch, file } = job
     if (!file) return
+    const hashAbort = new AbortController()
+    job.hashAbort = hashAbort
     update("status", "uploading")
     try {
       const error = await batch.uploader.upload(
@@ -63,6 +72,9 @@ export function useUploadQueue(enabled: () => boolean) {
         batch.overwrite,
         batch.rapid,
         batch.seed,
+        undefined,
+        hashAbort.signal,
+        batch.resumable,
       )
       if (error) throw error
       update({ status: "success", progress: 100, speed: 0 })
@@ -73,6 +85,8 @@ export function useUploadQueue(enabled: () => boolean) {
         msg: error instanceof Error ? error.message : String(error),
         speed: 0,
       })
+    } finally {
+      job.hashAbort = undefined
     }
   }
   const pump = () => {
@@ -107,9 +121,14 @@ export function useUploadQueue(enabled: () => boolean) {
   }
   const retry = (job: Job) => {
     if (!job.file || job.row.status !== "error") return
+    job.hashAbort = undefined
     job.update({ status: "pending", msg: "", progress: 0, speed: 0 })
     waiting.push(job)
     pump()
+  }
+  const skipHash = (job: Job) => {
+    if (job.row.status !== "hashing") return
+    job.hashAbort?.abort()
   }
 
   const clear = () =>
@@ -122,6 +141,7 @@ export function useUploadQueue(enabled: () => boolean) {
     done,
     add,
     retry,
+    skipHash,
     clear,
     failed,
     succeeded,
