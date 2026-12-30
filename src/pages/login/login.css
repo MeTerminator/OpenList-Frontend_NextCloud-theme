@@ -1,9 +1,8 @@
 .login-page {
-  --login-panel: rgb(229 246 255 / 88%);
-  --login-ink: #17242c;
-  --login-field: #fff;
-  --login-border: #789aaa;
-  --login-blue: #006596;
+  --login-panel: rgba(255, 255, 255, 0.92);
+  --login-ink: #18181b;
+  --login-field: #ffffff;
+  --login-border: #d4d4d8;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -14,32 +13,25 @@
   min-height: 100dvh;
   padding: clamp(32px, 12vh, 116px) 16px 16px;
   color: var(--login-ink);
-  background: radial-gradient(
-    ellipse at 50% 53%,
-    #1bb6f1,
-    #008bc2 42%,
-    #006391 82%
-  );
+  background: #f4f4f5;
 }
 .hope-ui-dark .login-page {
-  --login-panel: rgb(23 38 49 / 94%);
-  --login-ink: #f5f9fc;
-  --login-field: #202e38;
-  --login-border: #7c98a8;
-  --login-blue: #0078ae;
-  background: radial-gradient(
-    ellipse at 50% 53%,
-    #138aba,
-    #006b9b 42%,
-    #00466b 82%
-  );
+  --login-panel: rgba(27, 27, 30, 0.94);
+  --login-ink: #f4f4f5;
+  --login-field: #121214;
+  --login-border: #3f3f46;
+  background: #121212;
+}
+html.has-site-bg .login-page {
+  background: transparent;
+  --login-panel: rgba(255, 255, 255, 0.74);
+}
+html.has-site-bg .hope-ui-dark .login-page {
+  background: transparent;
+  --login-panel: rgba(24, 24, 27, 0.74);
 }
 .login-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: -1;
-  pointer-events: none;
+  display: none;
 }
 .login-art i {
   position: absolute;
@@ -114,7 +106,7 @@
   place-items: center;
   height: 78px;
   width: 180px;
-  color: white;
+  color: var(--login-ink);
 }
 .login-brand img {
   display: block;
@@ -128,11 +120,13 @@
 }
 .login-card {
   width: 100%;
-  padding: 12px;
+  padding: 16px;
   border-radius: 14px;
+  border: 1px solid var(--login-border);
   background: var(--login-panel);
-  box-shadow: 0 3px 16px rgb(5 33 56 / 27%);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 .login-card h1 {
   margin: 0 0 24px;
@@ -209,12 +203,12 @@
   width: 100%;
   height: 36px;
   border-radius: 9px;
-  background: var(--login-blue);
-  color: #fff;
+  background: var(--accent-solid, #1890ff);
+  color: var(--accent-ink, #fff);
   font-weight: 700;
 }
 .login-form .login-submit:hover {
-  background: #004e75;
+  background: var(--accent-hover, #096dd9);
 }
 .login-secondary {
   text-align: center;

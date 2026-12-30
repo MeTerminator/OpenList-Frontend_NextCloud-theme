@@ -14,33 +14,42 @@ const surface = {
   rounded: "16px",
   border: "1px solid $neutral5",
   bgColor: "$loContrast",
-  shadow: "0 8px 32px rgb(12 39 58 / 18%)",
+  shadow: "0 8px 32px rgb(0 0 0 / 20%)",
 } as const
 const option = { rounded: "10px", minH: "38px", px: "$3" } as const
-const overlay = { bgColor: "rgb(15 34 48 / 46%)" } as const
+const overlay = { bgColor: "rgb(0 0 0 / 50%)" } as const
 const title = { fontSize: "$xl", fontWeight: "$semibold", pb: "$3" } as const
 
 const theme: HopeThemeConfig = {
   initialColorMode: "system",
   lightTheme: {
     colors: {
-      background: "#f7f8fa",
-      info3: "#e5f3fb",
-      info4: "#d5ebf8",
-      info8: "#579ac0",
-      info9: "#006da7",
-      info10: "#005e91",
-      info11: "#005785",
+      background: "#f4f4f5",
+      info3: "#e6f4ff",
+      info4: "#bae0ff",
+      info8: "#4096ff",
+      info9: "#1890ff",
+      info10: "#0958d9",
+      info11: "#0958d9",
     },
   },
   darkTheme: {
     colors: {
-      info3: "#19394c",
-      info4: "#21485e",
-      info8: "#5498bd",
-      info9: "#177ab2",
-      info10: "#1471a5",
-      info11: "#9bd5f5",
+      background: "#121212",
+      loContrast: "#1b1b1e",
+      neutral1: "#121212",
+      neutral2: "#18181b",
+      neutral3: "#1f1f23",
+      neutral4: "#26262b",
+      neutral5: "#2e2e33",
+      neutral6: "#38383e",
+      neutral7: "#46464d",
+      info3: "#111a2c",
+      info4: "#112545",
+      info8: "#1668dc",
+      info9: "#1890ff",
+      info10: "#3c9ae8",
+      info11: "#69b1ff",
     },
   },
   components: {

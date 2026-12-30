@@ -1,23 +1,35 @@
 .cloud-shell {
-  --desk: #eaf2f7;
-  --sheet: #fff;
-  --ink: #183447;
-  --muted: #526b7b;
-  --line: #dce6ed;
-  --tint: #e8f4fc;
-  --accent: #006da7;
+  --desk: #f4f4f5;
+  --sheet: #ffffff;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --hover: rgba(0, 0, 0, 0.045);
+  --tint: rgba(24, 144, 255, 0.11);
+  --accent: #096dd9;
+  --accent-solid: #1890ff;
+  --accent-hover: #096dd9;
+  --accent-ink: #ffffff;
+  --selection-bg: rgba(24, 144, 255, 0.14);
+  --selection-edge: rgba(24, 144, 255, 0.55);
   min-height: 100vh;
   color: var(--ink);
   background: var(--desk);
 }
 .hope-ui-dark .cloud-shell {
-  --desk: #12212d;
-  --sheet: #1b2d3b;
-  --ink: #edf5fb;
-  --muted: #adbfcb;
-  --line: #364b5a;
-  --tint: #243f52;
-  --accent: #84ccfa;
+  --desk: #121212;
+  --sheet: #1b1b1e;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #2c2c30;
+  --hover: rgba(255, 255, 255, 0.06);
+  --tint: rgba(24, 144, 255, 0.18);
+  --accent: #69b1ff;
+  --accent-solid: #1890ff;
+  --accent-hover: #40a9ff;
+  --accent-ink: #ffffff;
+  --selection-bg: rgba(24, 144, 255, 0.24);
+  --selection-edge: rgba(24, 144, 255, 0.62);
 }
 header.cloud-header {
   display: flex;
@@ -26,8 +38,9 @@ header.cloud-header {
   gap: 12px;
   height: 60px;
   padding: 0 clamp(16px, 2vw, 36px);
-  color: white;
-  background: linear-gradient(105deg, #005985, #007bad 65%, #086592);
+  color: var(--ink);
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
   box-shadow: none;
 }
 .cloud-header.sticky {
@@ -46,7 +59,7 @@ header.cloud-header {
   gap: 10px;
 }
 .cloud-brand {
-  color: white;
+  color: var(--ink);
   font-size: 20px;
   font-weight: 690;
   letter-spacing: -0.035em;
@@ -75,9 +88,9 @@ header.cloud-header {
 }
 .cloud-search,
 .cloud-account {
-  color: white;
-  background: rgb(255 255 255 / 14%);
-  border: 1px solid rgb(255 255 255 / 25%);
+  color: var(--ink);
+  background: var(--desk);
+  border: 1px solid var(--line);
   border-radius: 24px;
   height: 36px;
   padding: 0 13px;
@@ -108,7 +121,7 @@ header.cloud-header {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: clamp(16px, 2.2vw, 36px);
-  box-shadow: 0 3px 14px rgb(22 54 78 / 4%);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 5%);
 }
 .drive-content {
   display: flex;
@@ -119,7 +132,7 @@ header.cloud-header {
 }
 .drive-content .nav {
   color: var(--muted);
-  background: var(--sheet);
+  background: transparent;
   font-size: 14px;
 }
 .drive-content .nav:not(.path-editor) {
@@ -187,12 +200,12 @@ header.cloud-header {
   background: var(--tint);
 }
 .drive-action.primary {
-  background: #006da7;
-  color: white;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
   border-color: transparent;
 }
 .drive-action.primary:hover {
-  background: #005987;
+  background: var(--accent-hover);
 }
 .drive-actions {
   flex-wrap: wrap;
@@ -353,8 +366,8 @@ header.cloud-header.manage-header {
   flex: 1;
 }
 .cloud-section {
-  color: white;
-  border-left: 1px solid rgb(255 255 255 / 35%);
+  color: var(--muted);
+  border-left: 1px solid var(--line);
   padding-left: 16px;
   font-weight: 600;
 }
@@ -463,7 +476,7 @@ button.manage-nav-item {
   outline-offset: 2px;
 }
 header.cloud-header :is(button, a):focus-visible {
-  outline-color: white;
+  outline-color: var(--accent);
 }
 .cloud-shell .drive-actions {
   gap: 8px;
@@ -904,14 +917,6 @@ body
   justify-content: flex-start;
   align-content: start;
   user-select: none;
-}
-.cloud-shell {
-  --selection-bg: #dceffc;
-  --selection-edge: #429ad0;
-}
-.hope-ui-dark .cloud-shell {
-  --selection-bg: #204661;
-  --selection-edge: #69b9e6;
 }
 .drive-content .viselect-item.selected,
 .drive-content .viselect-item.selected:hover {
@@ -1355,8 +1360,8 @@ body
   top: -100px;
   left: 0;
   padding: 6px 12px;
-  color: white;
-  background: #006da7;
+  color: var(--accent-ink);
+  background: var(--accent-solid);
   border-radius: 8px;
   font-weight: 600;
   pointer-events: none;
@@ -1524,4 +1529,64 @@ body
   position: sticky;
   top: 0;
   z-index: 1;
+}
+
+/* Full-page background image + frosted glassmorphism */
+html.has-site-bg body {
+  background: transparent !important;
+}
+html.has-site-bg body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--site-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+html.has-site-bg body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+html.has-site-bg body.hope-ui-dark::after {
+  background: rgba(0, 0, 0, 0.36);
+}
+html.has-site-bg .cloud-shell,
+html.has-site-bg .manage-shell {
+  background: transparent;
+  --desk: rgba(244, 244, 245, 0.56);
+  --sheet: rgba(255, 255, 255, 0.72);
+  --line: rgba(0, 0, 0, 0.1);
+}
+html.has-site-bg .hope-ui-dark .cloud-shell,
+html.has-site-bg .hope-ui-dark .manage-shell {
+  --desk: rgba(18, 18, 20, 0.56);
+  --sheet: rgba(24, 24, 27, 0.72);
+  --line: rgba(255, 255, 255, 0.12);
+}
+html.has-site-bg
+  :is(
+    .file-sidebar,
+    .drive-content,
+    .file-tab.active,
+    .manage-content,
+    .manage-content .manage-field,
+    header.cloud-header,
+    .upload-window,
+    .manage-rail
+  ) {
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+html.has-site-bg .drive-preview .obj-box {
+  background: rgba(244, 244, 245, 0.5);
+}
+html.has-site-bg .hope-ui-dark .drive-preview .obj-box {
+  background: rgba(24, 24, 27, 0.5);
 }

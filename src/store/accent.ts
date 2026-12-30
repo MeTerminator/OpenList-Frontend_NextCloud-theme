@@ -142,7 +142,7 @@ export const shiftLightness = (hex: string, delta: number): string => {
  */
 const buildPalette = (base: string, dark: boolean): Record<string, string> => {
   const [h, s, l] = hexToHsl(base)
-  const sat = Math.max(s, 0.55)
+  const sat = s < 0.08 ? s : Math.max(s, 0.45)
   const baseL = clamp(l, 0.38, 0.56)
   const entries: Record<string, string> = {}
   const put = (index: number, color: string) => {
@@ -199,6 +199,68 @@ export const accentPaletteStyleVars = (
     vars[`--hope-colors-${key}`] = value
   })
   return vars
+}
+
+const contrastInk = (hex: string): string => {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminance > 0.56 ? "#111111" : "#ffffff"
+}
+
+/**
+ * Sync site-level CSS custom properties from the configured accent color so
+ * buttons, folder icons, active states, and selections follow `main_color`.
+ */
+export const applySiteThemeVars = (color: string, dark = isDarkMode()) => {
+  if (typeof document === "undefined") return
+  const [r, g, b] = hexToRgb(color)
+  const solid = rgbToHex(r, g, b)
+  const [h, s, l] = hexToHsl(solid)
+  const hover = dark
+    ? shiftLightness(solid, 0.06)
+    : shiftLightness(solid, -0.07)
+  const ink = contrastInk(solid)
+  const textAccent = dark
+    ? hslToHex(
+        h,
+        s < 0.08 ? s : Math.min(Math.max(s, 0.55), 0.9),
+        Math.max(l, 0.68),
+      )
+    : hslToHex(h, s < 0.08 ? s : Math.max(s, 0.5), Math.min(l, 0.44))
+  const vars: Record<string, string> = {
+    "--accent-solid": solid,
+    "--accent-hover": hover,
+    "--accent-ink": ink,
+    "--accent": textAccent,
+    "--tint": `rgba(${r}, ${g}, ${b}, ${dark ? 0.18 : 0.11})`,
+    "--selection-bg": `rgba(${r}, ${g}, ${b}, ${dark ? 0.24 : 0.14})`,
+    "--selection-edge": `rgba(${r}, ${g}, ${b}, ${dark ? 0.62 : 0.55})`,
+    "--folder-front": solid,
+    "--folder-back": shiftLightness(solid, -0.1),
+  }
+  ;[document.documentElement, document.body].forEach((el) => {
+    Object.entries(vars).forEach(([key, value]) => {
+      el.style.setProperty(key, value)
+    })
+  })
+}
+
+/** Toggle full-page background image and glassmorphism mode on `<html>`. */
+export const applySiteBackground = (url: string) => {
+  if (typeof document === "undefined") return
+  const trimmed = url.trim()
+  const root = document.documentElement
+  if (trimmed) {
+    const escaped = trimmed.replace(/(["\\])/g, "\\$1")
+    root.style.setProperty("--site-bg-image", `url("${escaped}")`)
+    root.classList.add("has-site-bg")
+  } else {
+    root.style.removeProperty("--site-bg-image")
+    root.classList.remove("has-site-bg")
+  }
 }
 
 /** Write the palette to CSS variables so hope-ui components update live. */

@@ -87,8 +87,8 @@
   font-weight: 550;
 }
 .upload-window .upload-pickers button:first-child {
-  color: white;
-  background: #006da7;
+  color: var(--accent-ink);
+  background: var(--accent-solid);
 }
 .upload-window .upload-pickers button:hover {
   filter: brightness(1.12);

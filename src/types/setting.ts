@@ -31,4 +31,5 @@ export interface SettingItem {
   options?: string
   group: Group
   flag: Flag
+  index?: number
 }

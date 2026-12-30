@@ -69,10 +69,13 @@ export const FileGlyph = (props: { obj: Obj; size?: number }) => (
       }
     >
       <path
-        fill="#006ba3"
+        fill="var(--folder-back, #1677d2)"
         d="M3 10a3 3 0 0 1 3-3h10l4 4h14a3 3 0 0 1 3 3v15H3Z"
       />
-      <path fill="#0082c9" d="M3 14h34v16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" />
+      <path
+        fill="var(--folder-front, #1890ff)"
+        d="M3 14h34v16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"
+      />
     </Show>
   </svg>
 )

@@ -3,6 +3,7 @@ import {
   FormControl,
   FormHelperText,
   FormLabel,
+  HStack,
   Icon,
   Input,
   Select,
@@ -64,13 +65,49 @@ const Item = (props: ItemProps) => {
       </Show>
       <Switch fallback={<Center>{t("settings_other.unknown_type")}</Center>}>
         <Match when={[Type.String, Type.Number].includes(props.type)}>
-          <Input
-            type={props.type === Type.Number ? "number" : ""}
-            id={props.key}
-            value={props.value}
-            onInput={(e) => props.onChange?.(e.currentTarget.value)}
-            readOnly={props.readOnly || props.flag === Flag.READONLY}
-          />
+          <Show
+            when={props.key === "main_color"}
+            fallback={
+              <Input
+                type={props.type === Type.Number ? "number" : ""}
+                id={props.key}
+                value={props.value}
+                onInput={(e) => props.onChange?.(e.currentTarget.value)}
+                readOnly={props.readOnly || props.flag === Flag.READONLY}
+              />
+            }
+          >
+            <HStack spacing="$2">
+              <input
+                type="color"
+                aria-label={t(`settings.${props.key}`)}
+                value={
+                  /^#[0-9a-fA-F]{6}$/.test(props.value)
+                    ? props.value
+                    : "#1890ff"
+                }
+                disabled={props.readOnly || props.flag === Flag.READONLY}
+                onInput={(e) => props.onChange?.(e.currentTarget.value)}
+                style={{
+                  width: "40px",
+                  height: "38px",
+                  "border-radius": "8px",
+                  cursor: "pointer",
+                  border: "1px solid var(--hope-colors-neutral7)",
+                  background: "transparent",
+                  padding: "2px",
+                  flex: "none",
+                }}
+              />
+              <Input
+                flex="1"
+                id={props.key}
+                value={props.value}
+                onInput={(e) => props.onChange?.(e.currentTarget.value)}
+                readOnly={props.readOnly || props.flag === Flag.READONLY}
+              />
+            </HStack>
+          </Show>
         </Match>
         <Match when={props.type === Type.Bool}>
           <HopeSwitch

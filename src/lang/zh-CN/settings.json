@@ -9,6 +9,8 @@
   "audio_cover": "音频封面",
   "audio_types": "音频类型",
   "auto_update_index": "自动更新索引",
+  "background_image": "背景图片",
+  "background_image-tips": "填写图片 URL（留空则使用默认纯色背景，支持两行分别指定浅色/深色模式背景）；设置后整页显示背景图，卡片与窗口呈现半透明磨砂质感。",
   "copy_task_threads_num": "复制任务线程数",
   "customize_body": "自定义内容",
   "customize_head": "自定义头部",

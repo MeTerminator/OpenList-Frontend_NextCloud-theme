@@ -1,7 +1,8 @@
+import { createStore } from "solid-js/store"
 import { assetPath, ext, recordToArray, strToRegExp } from "~/utils"
 import { setBackendKind } from "~/utils/backend"
 
-const settings: Record<string, string> = {}
+const [settings, setSettingsStore] = createStore<Record<string, string>>({})
 
 const LEGACY_LOGO_MAP: Record<string, string> = {
   "https://res.oplist.org/logo/logo.svg": "static/logo/logo.svg",
@@ -36,7 +37,7 @@ const normalizeSettingValue = (key: string, value: string): string => {
 
 export const setSettings = (items: Record<string, string>) => {
   Object.keys(items).forEach((key) => {
-    settings[key] = normalizeSettingValue(key, items[key])
+    setSettingsStore(key, normalizeSettingValue(key, items[key]))
   })
   // Detect backend kind (Go backend never returns the "backend" field)
   setBackendKind(settings["backend"])
@@ -66,6 +67,17 @@ export const getMainColor = (): string => {
     return window.OPENLIST_CONFIG.main_color
   }
   return getSetting("main_color") || "#1890ff"
+}
+
+export const getBackgroundImage = (dark: boolean): string => {
+  const raw = getSetting("background_image")
+  if (!raw) return ""
+  const lines = raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (!lines.length) return ""
+  return dark ? lines[lines.length - 1] : lines[0]
 }
 
 /**

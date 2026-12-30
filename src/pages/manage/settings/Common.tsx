@@ -1,5 +1,14 @@
 import { useFetch, useT, useRouter, useManageTitle } from "~/hooks"
-import { Group, SettingItem, PResp, PEmptyResp, EmptyResp, Resp } from "~/types"
+import {
+  Flag,
+  Group,
+  SettingItem,
+  Type,
+  PResp,
+  PEmptyResp,
+  EmptyResp,
+  Resp,
+} from "~/types"
 import {
   r,
   notify,
@@ -7,9 +16,9 @@ import {
   handleResp,
   handleRespWithoutAuthAndNotify,
 } from "~/utils"
-import { createStore } from "solid-js/store"
+import { createStore, reconcile } from "solid-js/store"
 import { Button, HStack, VStack } from "@hope-ui/solid"
-import { createMemo, createSignal, Index, Show } from "solid-js"
+import { createMemo, createSignal, For, Show } from "solid-js"
 import { Item } from "./SettingItem"
 import { ResponsiveGrid } from "../common/ResponsiveGrid"
 import { setSettings as renewSettings } from "~/store"
@@ -29,15 +38,57 @@ const CommonSettings = (props: CommonSettingsProps) => {
   const [settingsLoading, getSettings] = useFetch((): PResp<SettingItem[]> =>
     r.get(`/admin/setting/list?group=${props.group}`),
   )
+  const ensureStyleSettings = (items: SettingItem[]): SettingItem[] => {
+    if (props.group !== Group.STYLE) return items
+    const existing = items.find((item) => item.key === "background_image")
+    const rest = items.filter((item) => item.key !== "background_image")
+    const colorIdx = rest.findIndex((item) => item.key === "main_color")
+    const bgIndex =
+      existing?.index && existing.index > 0
+        ? existing.index
+        : colorIdx >= 0 && rest[colorIdx].index !== undefined
+          ? rest[colorIdx].index!
+          : 999
+    const bgItem: SettingItem = {
+      key: "background_image",
+      value: existing?.value ?? "",
+      type: Type.String,
+      help: "background_image",
+      group: Group.STYLE,
+      flag: Flag.PUBLIC,
+      index: bgIndex,
+    }
+    if (colorIdx >= 0) rest.splice(colorIdx + 1, 0, bgItem)
+    else rest.push(bgItem)
+    return rest
+  }
   const [settings, setSettings] = createStore<SettingItem[]>([])
   const refresh = async () => {
     const resp = await getSettings()
-    handleResp<SettingItem[]>(resp, setSettings)
+    handleResp<SettingItem[]>(resp, (data) =>
+      setSettings(reconcile(ensureStyleSettings(data), { key: "key" })),
+    )
   }
   refresh()
-  const [saveLoading, saveSettings] = useFetch((): PEmptyResp =>
-    r.post("/admin/setting/save", getTarget(settings)),
-  )
+  const [saveLoading, saveSettings] = useFetch((): PEmptyResp => {
+    const items = getTarget(settings) as SettingItem[]
+    const mainColor = items.find((i) => i.key === "main_color")
+    const payload = items.map((item) =>
+      item.key === "background_image"
+        ? {
+            ...item,
+            group: Group.STYLE,
+            flag: Flag.PUBLIC,
+            help: "background_image",
+            index:
+              item.index && item.index > 0
+                ? item.index
+                : (mainColor?.index ?? 999),
+          }
+        : item,
+    )
+    return r.post("/admin/setting/save", payload)
+  })
   const [defaultLoading, defaultSettings] = useFetch((): PResp<SettingItem[]> =>
     r.post(`/admin/setting/default?group=${props.group}`),
   )
@@ -56,18 +107,18 @@ const CommonSettings = (props: CommonSettingsProps) => {
         <h1 class="manage-page-title">{t(pageTitle())}</h1>
       </Show>
       <ResponsiveGrid>
-        <Index each={visible()}>
+        <For each={visible()}>
           {(item) => (
             <Item
-              {...item()}
-              readOnly={props.readOnlyKey?.(item().key, settings) === true}
+              {...item}
+              readOnly={props.readOnlyKey?.(item.key, settings) === true}
               onChange={(val) => {
-                setSettings((i) => item().key === i.key, "value", val)
+                setSettings((i) => item.key === i.key, "value", val)
               }}
               onDelete={async () => {
                 setLoading(true)
                 const resp: EmptyResp = await r.post(
-                  `/admin/setting/delete?key=${item().key}`,
+                  `/admin/setting/delete?key=${item.key}`,
                 )
                 setLoading(false)
                 handleResp(resp, () => {
@@ -77,7 +128,7 @@ const CommonSettings = (props: CommonSettingsProps) => {
               }}
             />
           )}
-        </Index>
+        </For>
       </ResponsiveGrid>
       <HStack spacing="$2">
         <Button
@@ -112,7 +163,7 @@ const CommonSettings = (props: CommonSettingsProps) => {
             const resp = await defaultSettings()
             handleResp(resp, (data) => {
               notify.info(t("manage.load_default_setting_success"))
-              setSettings(data)
+              setSettings(reconcile(ensureStyleSettings(data), { key: "key" }))
             })
           }}
         >

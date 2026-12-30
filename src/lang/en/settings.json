@@ -9,6 +9,8 @@
   "audio_cover": "Audio cover",
   "audio_types": "Audio types",
   "auto_update_index": "Auto update index",
+  "background_image": "Background image",
+  "background_image-tips": "Image URL for full-page background (leave empty for default background; optionally provide two lines for light/dark mode). Cards and windows switch to a translucent glass look when set.",
   "copy_task_threads_num": "Copy task threads num",
   "customize_body": "Customize body",
   "customize_head": "Customize head",

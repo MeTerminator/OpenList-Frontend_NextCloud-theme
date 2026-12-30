@@ -20,7 +20,7 @@ import {
 import { Portal } from "solid-js/web"
 import { Error, FullScreenLoading, useSystemTheme } from "~/components"
 import { useLoading, useRouter, useT } from "~/hooks"
-import { setSettings } from "~/store"
+import { getBackgroundImage, getMainColor, setSettings } from "~/store"
 import { setArchiveExtensions } from "~/store/archive"
 import { InitStatus, Resp } from "~/types"
 import {
@@ -44,7 +44,8 @@ import type { MediaStatus } from "~/store/media"
 import {
   accent,
   applyAccentPalette,
-  clearAccentPalette,
+  applySiteBackground,
+  applySiteThemeVars,
   mediaAccentEnabled,
 } from "~/store/accent"
 
@@ -154,17 +155,18 @@ const App: Component = () => {
     }
   })
 
-  // 媒体主题色只在媒体库页面生效：文件页 / 管理页 / 设置页一律使用站点默认色板，
-  // 避免 --hope-colors-* 的全局覆盖污染整站配色（登录、初始化页同理）。
-  // 明暗模式各有一套色阶，切换配色模式时重新写入。
+  // 站点强调色与背景图全站生效；媒体库页启用媒体主题色时优先使用媒体主题色。
+  // 明暗模式各有一套色阶，切换配色模式或保存设置后实时更新。
   createEffect(() => {
     const dark = colorMode() === "dark"
     const onMediaPage = pathname().startsWith("/@media")
-    if (!mediaEnabled() || !mediaAccentEnabled() || !onMediaPage) {
-      clearAccentPalette()
-    } else {
-      applyAccentPalette(accent(), dark)
-    }
+    const activeColor =
+      mediaEnabled() && mediaAccentEnabled() && onMediaPage
+        ? accent()
+        : getMainColor()
+    applyAccentPalette(activeColor, dark)
+    applySiteThemeVars(activeColor, dark)
+    applySiteBackground(getBackgroundImage(dark))
   })
 
   const mediaSidebarVisible = () =>
