@@ -64,6 +64,12 @@ export function externalHtmlEntry(): Plugin {
       const preloads = links.filter(
         (link) => link.getAttribute("rel") === "modulepreload",
       )
+      for (const link of links) {
+        const rel = link.getAttribute("rel")
+        if (rel !== "stylesheet" && rel !== "modulepreload") {
+          link.setAttribute("href", assetPath(link.getAttribute("href")!))
+        }
+      }
 
       const emitScript = (name: string, source: string) => {
         const hash = createHash("sha256")
