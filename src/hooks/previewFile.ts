@@ -7,6 +7,8 @@ export const ArchivePreviewFile = createContext<{
   raw_url: string
 }>()
 
+export const DesktopPreviewFile = createContext<typeof objStore>()
+
 const archivePreviewDefaults = {
   objs: [],
   related: [],
@@ -16,5 +18,7 @@ const archivePreviewDefaults = {
 
 export function usePreviewFile() {
   const entry = useContext(ArchivePreviewFile)
-  return entry ? mergeProps(objStore, archivePreviewDefaults, entry) : objStore
+  const desktop = useContext(DesktopPreviewFile)
+  const base = desktop ?? objStore
+  return entry ? mergeProps(base, archivePreviewDefaults, entry) : base
 }

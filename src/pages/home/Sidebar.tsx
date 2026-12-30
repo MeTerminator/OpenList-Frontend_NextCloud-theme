@@ -2,6 +2,7 @@ import { For, Show, createEffect, createSignal, on, onCleanup } from "solid-js"
 import {
   TbChevronRight,
   TbCurrentLocation,
+  TbDeviceDesktop,
   TbFolder,
   TbFolders,
   TbSettings,
@@ -17,6 +18,7 @@ import { WorkspaceSearch } from "./header/Header"
 import { currentLang } from "~/app/i18n"
 import { createFileTree } from "./fileTree"
 import { FileGlyph } from "./folder/FileGlyph"
+import { setDesktopMode } from "./desktop/store"
 
 function TreeNode(props: {
   path: string
@@ -205,6 +207,17 @@ export function Sidebar(props: { root: string }) {
       <div class="file-sidebar">
         <div class="sidebar-identity">
           <WorkspaceBrand href={props.root} />
+          <Show when={!isShare()}>
+            <button
+              type="button"
+              class="desktop-mode-toggle"
+              title={t("home.desktop.enter")}
+              aria-label={t("home.desktop.enter")}
+              onClick={() => setDesktopMode(true)}
+            >
+              <TbDeviceDesktop />
+            </button>
+          </Show>
           <button
             class="sidebar-mobile"
             aria-expanded={mobileOpen()}

@@ -71,7 +71,7 @@ export const useLink = () => {
   const { pathname, isShare } = useRouter()
   const getLinkByObj = (obj: Obj, type?: URLType, encodeAll?: boolean) => {
     let dir: string
-    if (objStore.state === State.File) {
+    if (preview.state === State.File) {
       dir = pathDir(pathname())
       if (isShare() && dir === "/@s") {
         dir = pathname()

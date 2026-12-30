@@ -14,7 +14,15 @@ import {
   Divider,
   Input,
 } from "@hope-ui/solid"
-import { createMemo, createSignal, For, Show, onCleanup } from "solid-js"
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  on,
+  Show,
+  onCleanup,
+} from "solid-js"
 import { useRouter, useT } from "~/hooks"
 import { getMainColor, uploadConfig, setUploadConfig } from "~/store"
 import {
@@ -127,12 +135,39 @@ const UploadFile = (
   )
 }
 
-const Upload = (props: { enabled?: boolean }) => {
+export type UploadHandle = {
+  open: (folder?: string) => void
+  toggle: () => void
+  submitFiles: (files: File[] | Promise<File[]>, folder: string) => void
+  isOpen: () => boolean
+}
+
+const Upload = (props: {
+  enabled?: boolean
+  folder?: () => string
+  onUploaded?: (folder: string) => void
+  onStatusChange?: (info: {
+    total: number
+    active: number
+    done: number
+    open: boolean
+  }) => void
+  register?: (handle: UploadHandle) => void
+  disableGlobalDrop?: boolean
+}) => {
   const t = useT()
   const { pathname } = useRouter()
   const enabled = () => props.enabled ?? true
+  const [folderOverride, setFolderOverride] = createSignal<string | undefined>()
+  const targetFolder = () => folderOverride() ?? props.folder?.() ?? pathname()
+  createEffect(
+    on(
+      () => props.folder?.(),
+      () => setFolderOverride(undefined),
+    ),
+  )
   const destination = () =>
-    pathname() === "/" ? t("home.workspace.all_files") : pathname()
+    targetFolder() === "/" ? t("home.workspace.all_files") : targetFolder()
   const [open, setOpen] = createSignal(props.enabled === undefined)
   const [collapsed, setCollapsed] = createSignal(false)
   const [options, setOptions] = createSignal(false)
@@ -197,7 +232,7 @@ const Upload = (props: { enabled?: boolean }) => {
     }))
   }
   const snapshot = () => ({
-    folder: pathname(),
+    folder: targetFolder(),
     uploader: effectiveUploader(),
     asTask: !asTaskUnsupported() && uploadConfig.asTask,
     overwrite: uploadConfig.overwrite,
@@ -231,13 +266,47 @@ const Upload = (props: { enabled?: boolean }) => {
     succeeded,
     clearSuccess,
     retryFailed,
-  } = useUploadQueue(enabled)
+  } = useUploadQueue(enabled, {
+    pathname: targetFolder,
+    onUploaded: props.onUploaded,
+  })
   const submit = (files: File[] | Promise<File[]>) => {
     if (!enabled()) return
     showList()
     void add(files, snapshot())
   }
-  const drag = useUploadDrop(enabled, submit)
+  const submitFiles = (files: File[] | Promise<File[]>, folder: string) => {
+    setFolderOverride(folder)
+    showList()
+    void add(files, { ...snapshot(), folder })
+  }
+  props.register?.({
+    open: (folder) => {
+      if (folder !== undefined) setFolderOverride(folder)
+      showList()
+    },
+    toggle: () => {
+      if (open() && !collapsed()) {
+        setOpen(false)
+      } else {
+        showList()
+      }
+    },
+    submitFiles,
+    isOpen: open,
+  })
+  createEffect(() => {
+    props.onStatusChange?.({
+      total: jobs().length,
+      active: jobs().length - done(),
+      done: done(),
+      open: open(),
+    })
+  })
+  const drag = useUploadDrop(
+    () => !props.disableGlobalDrop && enabled(),
+    submit,
+  )
   const pick = (event: Event & { currentTarget: HTMLInputElement }) => {
     const files = Array.from(event.currentTarget.files ?? [])
     event.currentTarget.value = ""
@@ -566,7 +635,7 @@ const Upload = (props: { enabled?: boolean }) => {
                           {t("home.upload.upload_folder")}
                         </button>
                       </div>
-                      <p class="upload-target" title={pathname()}>
+                      <p class="upload-target" title={targetFolder()}>
                         <TbFolder /> <span>{destination()}</span>
                       </p>
                     </Show>

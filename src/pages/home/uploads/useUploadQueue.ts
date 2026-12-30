@@ -15,8 +15,15 @@ interface Batch {
   seed: UploadSeedOptions
 }
 
-export function useUploadQueue(enabled: () => boolean) {
+export function useUploadQueue(
+  enabled: () => boolean,
+  options?: {
+    pathname?: () => string
+    onUploaded?: (folder: string) => void
+  },
+) {
   const { pathname } = useRouter()
+  const currentPath = options?.pathname ?? pathname
   const { refresh } = usePath()
   const t = useT()
   const makeJob = (file: File, batch: Batch) => {
@@ -49,12 +56,22 @@ export function useUploadQueue(enabled: () => boolean) {
     clearTimeout(refreshTimer)
   })
   const refreshFolder = (folder: string) => {
-    if (disposed || pathname() !== folder || !enabled()) return
+    if (disposed) return
+    if (options?.onUploaded) {
+      options.onUploaded(folder)
+      // Some drivers generate sidecar files asynchronously.
+      clearTimeout(refreshTimer)
+      refreshTimer = window.setTimeout(() => {
+        if (!disposed) options.onUploaded!(folder)
+      }, 5000)
+      return
+    }
+    if (currentPath() !== folder || !enabled()) return
     void refresh()
     // Some drivers generate sidecar files asynchronously.
     clearTimeout(refreshTimer)
     refreshTimer = window.setTimeout(() => {
-      if (pathname() === folder && enabled()) void refresh(undefined, true)
+      if (currentPath() === folder && enabled()) void refresh(undefined, true)
     }, 5000)
   }
   const run = async (job: Job) => {

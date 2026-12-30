@@ -31,7 +31,10 @@ function directoryState() {
   }
 }
 
-export function createFileTree() {
+export function createFileTree(options?: {
+  container?: () => HTMLElement | undefined
+  root?: string
+}) {
   const t = useT()
   const { isHidePath } = useUtil()
   const directories = new Map<string, ReturnType<typeof directoryState>>()
@@ -158,9 +161,9 @@ export function createFileTree() {
     })
     requestAnimationFrame(() => {
       if (id !== revision) return
-      const row = document.querySelector<HTMLElement>(
-        ".file-tree .tree-row.current",
-      )
+      const row = (
+        options?.container?.() ?? document
+      ).querySelector<HTMLElement>(".file-tree .tree-row.current")
       row?.scrollIntoView({ block: "nearest", inline: "nearest" })
     })
   }
@@ -168,7 +171,7 @@ export function createFileTree() {
   function reset() {
     directories.clear()
     setSelected("")
-    toggle("/", true)
+    toggle(options?.root ?? "/", true)
     setVersion((value) => value + 1)
   }
   return { get, load, more, toggle, reveal, cancel, reset, version, selected }

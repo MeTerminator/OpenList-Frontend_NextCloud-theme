@@ -6,11 +6,11 @@ import {
   useParams,
   _mergeSearchString,
 } from "@solidjs/router"
-import { createMemo, untrack } from "solid-js"
+import { createContext, createMemo, untrack, useContext } from "solid-js"
 import { encodePath, joinBase, log, pathDir, pathJoin, trimBase } from "~/utils"
 import { clearHistory } from "~/store"
 
-const useRouter = () => {
+const createRealRouter = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const params = useParams()
@@ -66,6 +66,15 @@ const useRouter = () => {
     },
     params: params,
   }
+}
+
+export type RouterValue = ReturnType<typeof createRealRouter>
+export const RouterOverrideContext = createContext<RouterValue>()
+
+const useRouter = (): RouterValue => {
+  const override = useContext(RouterOverrideContext)
+  if (override) return override
+  return createRealRouter()
 }
 
 export { useRouter }
