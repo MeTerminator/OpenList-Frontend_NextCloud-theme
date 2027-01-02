@@ -88,6 +88,8 @@
   "123Pan": {
     "UploadThread": "UploadThread",
     "UploadThread-tips": "the threads of upload",
+    "device_name": "Device name",
+    "device_name-tips": "Device name sent during login, leave empty for a random device name",
     "password": "Password",
     "platform": "Platform",
     "platforms": {

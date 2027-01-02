@@ -88,6 +88,8 @@
   "123Pan": {
     "UploadThread": "上传线程数",
     "UploadThread-tips": "上传使用的线程数量",
+    "device_name": "设备名",
+    "device_name-tips": "登录 123 云盘时发送的设备名，留空则使用随机设备名",
     "password": "密码",
     "platform": "平台",
     "platform-tips": "平台头部值（与 API 请求一起发送）",
